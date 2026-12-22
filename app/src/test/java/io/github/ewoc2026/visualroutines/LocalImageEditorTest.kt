@@ -476,7 +476,10 @@ class LocalImageEditorTest {
     private fun checkEditorLayout(name: String, fontScale: Float = 1f) {
         launchEditor(fontScale)
         chooseImage()
-        action("Can you see the important details clearly at this size?")
+        // The heading can appear while the preview is still loading.
+        val previewHelp = "Can you see the important details clearly at this size?"
+        compose.waitUntil(5_000) { compose.onAllNodesWithText(previewHelp).fetchSemanticsNodes().isNotEmpty() }
+        action(previewHelp)
         action(application.getString(R.string.image_description_visibility))
         compose.onNode(hasContentDescription("The image needs a description", substring = true))
             .performScrollTo().performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick) { it() }
