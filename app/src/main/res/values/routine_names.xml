@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="name_taken">A routine already has this name. Enter a different name.</string>
+    <string name="name_invisible">Enter a name with at least one visible character.</string>
+    <string name="name_changed">The routines have changed. Check the names again from Home.</string>
+    <plurals name="name_link">
+        <item quantity="one">Check name – %1$s</item>
+        <item quantity="other">Check names – %2$d routines called %1$s</item>
+    </plurals>
+    <string name="name_link_row">Check names – routine %2$d, %1$s</string>
+    <string name="names_two">Two routines have the same name</string>
+    <string name="names_two_left">Two routines still have the same name</string>
+    <string name="names_three">Three routines have the same name</string>
+    <string name="names_ten">Ten routines have the same name</string>
+    <plurals name="names_many">
+        <item quantity="one">One routine has this name</item>
+        <item quantity="other">%1$d routines have the same name</item>
+    </plurals>
+    <string name="names_intro_two">You have two routines called %1$s. Give one a new name so you can use both again.</string>
+    <string name="names_intro_three">You have three routines called %1$s. Give two of them new names so you can use all three again.</string>
+    <plurals name="names_intro_many">
+        <item quantity="one">You have one routine called %1$s.</item>
+        <item quantity="other">You have %2$d routines called %1$s. One can keep its current name.</item>
+    </plurals>
+    <plurals name="names_left">
+        <item quantity="one">One name left to change.</item>
+        <item quantity="other">%1$d names left to change.</item>
+    </plurals>
+    <!-- In sentences about a specific row, %1$s is the name and %2$s and %3$s are row labels. -->
+    <string name="names_two_remaining">Routines %2$s and %3$s are still both called %1$s. Give one a new name so you can use both again.</string>
+    <string name="names_saved_one">Routine %2$s is now called %1$s. You can use it again.</string>
+    <string name="names_other">You can still use other routines.</string>
+    <string name="names_locked">Editing is off. To change a routine name, first allow editing in Settings.</string>
+    <string name="names_options_two">Enter a new name yourself or let the app add a number to the end of a name. You can choose which routine keeps its current name.</string>
+    <string name="names_options_many">Change names one at a time or let the app number them. You can choose which routine keeps its current name.</string>
+    <string name="names_settings">Open Settings</string>
+    <string name="names_reminder">Editing is still allowed. You can turn it off in Settings.</string>
+    <string name="names_number">Number names</string>
+    <string name="names_row">Routine %1$d</string>
+    <string name="names_show">Show steps</string>
+    <string name="names_hide">Hide steps</string>
+    <string name="names_show_row">Show steps for routine %1$d</string>
+    <string name="names_hide_row">Hide steps for routine %1$d</string>
+    <string name="names_rename">Rename routine %1$d</string>
+    <string name="names_field">New name for routine %1$d</string>
+    <string name="names_cancel">Cancel</string>
+    <string name="names_choose">Which routine keeps its name?</string>
+    <string name="names_both">You have two routines called %1$s.</string>
+    <string name="names_remaining_pair">Routines %2$s and %3$s are both called %1$s.</string>
+    <plurals name="names_same">
+        <item quantity="one">One routine is called %1$s.</item>
+        <item quantity="other">%2$d routines are called %1$s.</item>
+    </plurals>
+    <string name="names_choose_two">Choose the routine whose name you want to keep. The app will add a number to the end of the other name.</string>
+    <string name="names_before_save">You can check the new name before saving.</string>
+    <string name="names_choose_many">Choose the routine whose name you want to keep. You can check the other new names before saving.</string>
+    <string name="names_select">Choose routine %1$d</string>
+    <string name="names_cancel_number">Cancel numbering</string>
+    <string name="names_shorten">Enter a shorter name for numbering</string>
+    <string name="names_base_help">The name and number must fit within 60 characters. Enter a shorter name to use before each number. The routine you chose will keep its name.</string>
+    <string name="names_base">Name before the number</string>
+    <string name="names_review">Review new names</string>
+    <string name="names_question">Add a number to the name of routine %1$d?</string>
+    <string name="names_question_many">Number the other routine names?</string>
+    <string name="names_keeper">Routine %2$s will keep the name %1$s.</string>
+    <string name="names_proposed">Routine %2$s will be called %1$s.</string>
+    <plurals name="names_proposed_many">
+        <item quantity="one">The other routine will get a new name.</item>
+        <item quantity="other">The other %1$d routines will get new names.</item>
+    </plurals>
+    <string name="names_expand">Show all new names (%1$d)</string>
+    <string name="names_collapse">Show fewer names</string>
+    <plurals name="names_later">
+        <item quantity="one">You can change the name later.</item>
+        <item quantity="other">You can change the names later.</item>
+    </plurals>
+    <plurals name="names_confirm">
+        <item quantity="one">Save new name</item>
+        <item quantity="other">Save %1$d new names</item>
+    </plurals>
+    <string name="names_unconfirmed">The save could not be verified. You can check and retry with the same names if needed.</string>
+    <string name="names_retry">Check and retry if needed</string>
+    <string name="names_not_saved">Could not save the names. Try again.</string>
+    <string name="names_complete">The routines now have different names</string>
+    <string name="names_saved">Routine %2$s is now called %1$s.</string>
+    <string name="names_unchanged">Routine %2$s is still called %1$s.</string>
+    <string name="names_use_two">You can use both routines again.</string>
+    <string name="names_use_three">You can use all three routines again.</string>
+    <plurals name="names_use_many">
+        <item quantity="one">You can use the routine again.</item>
+        <item quantity="other">You can use all %1$d routines again.</item>
+    </plurals>
+    <plurals name="name_excess">
+        <item quantity="one">Remove one more character from the name.</item>
+        <item quantity="other">Remove %1$d more characters from the name.</item>
+    </plurals>
+    <plurals name="name_legacy">
+        <item quantity="one">This name is one character over the 60-character limit. You can keep it or shorten it.</item>
+        <item quantity="other">This name is %1$d characters over the 60-character limit. You can keep it or shorten it.</item>
+    </plurals>
+</resources>

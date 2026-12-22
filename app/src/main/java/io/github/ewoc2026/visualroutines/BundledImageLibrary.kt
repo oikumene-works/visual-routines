@@ -1,5 +1,14 @@
 package io.github.ewoc2026.visualroutines
 
+import android.annotation.SuppressLint
+import android.content.res.Configuration
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import java.util.Locale
+
 /**
  * One bundled image whose stable asset id is independent of Android resource
  * names and build-specific resource ids.
@@ -10,6 +19,25 @@ internal data class BundledImageAsset(
     val nameResourceId: Int,
     val defaultDescriptionResourceId: Int,
 )
+
+/**
+ * A reading-only translation does not declare an Android interface locale.
+ * Resolve its descriptions directly, without changing the chooser or TalkBack default.
+ */
+@SuppressLint("AppBundleLocaleChanges")
+@Composable
+internal fun BundledImageAsset.descriptionFor(language: RoutineReadingLanguage): String {
+    language.standaloneDescriptions?.let { return stringResource(it.getValue(assetId)) }
+    val tag = language.languageTag ?: return stringResource(defaultDescriptionResourceId)
+    val context = LocalContext.current
+    val config = LocalConfiguration.current
+    val resources = remember(context, config, tag) {
+        context.createConfigurationContext(Configuration(config).apply {
+            setLocale(Locale.forLanguageTag(tag))
+        }).resources
+    }
+    return resources.getString(defaultDescriptionResourceId)
+}
 
 /**
  * The bounded offline image library. Unknown references intentionally resolve
@@ -40,6 +68,48 @@ internal object BundledImageLibrary {
             drawableResourceId = R.drawable.bed_linen_finish_with_bedspread,
             nameResourceId = R.string.bundled_image_finish_with_bedspread_name,
             defaultDescriptionResourceId = R.string.bundled_image_finish_with_bedspread_description,
+        ),
+        BundledImageAsset(
+            assetId = "everyday-payment-card",
+            drawableResourceId = R.drawable.everyday_payment_card,
+            nameResourceId = R.string.bundled_image_payment_card_name,
+            defaultDescriptionResourceId = R.string.bundled_image_payment_card_description,
+        ),
+        BundledImageAsset(
+            assetId = "everyday-keys",
+            drawableResourceId = R.drawable.everyday_keys,
+            nameResourceId = R.string.bundled_image_keys_name,
+            defaultDescriptionResourceId = R.string.bundled_image_keys_description,
+        ),
+        BundledImageAsset(
+            assetId = "everyday-phone",
+            drawableResourceId = R.drawable.everyday_phone,
+            nameResourceId = R.string.bundled_image_phone_name,
+            defaultDescriptionResourceId = R.string.bundled_image_phone_description,
+        ),
+        BundledImageAsset(
+            assetId = "everyday-water-bottle",
+            drawableResourceId = R.drawable.everyday_water_bottle,
+            nameResourceId = R.string.bundled_image_water_bottle_name,
+            defaultDescriptionResourceId = R.string.bundled_image_water_bottle_description,
+        ),
+        BundledImageAsset(
+            assetId = "everyday-toothbrush",
+            drawableResourceId = R.drawable.everyday_toothbrush,
+            nameResourceId = R.string.bundled_image_toothbrush_name,
+            defaultDescriptionResourceId = R.string.bundled_image_toothbrush_description,
+        ),
+        BundledImageAsset(
+            assetId = "everyday-wallet",
+            drawableResourceId = R.drawable.everyday_wallet,
+            nameResourceId = R.string.bundled_image_wallet_name,
+            defaultDescriptionResourceId = R.string.bundled_image_wallet_description,
+        ),
+        BundledImageAsset(
+            assetId = "everyday-handbag",
+            drawableResourceId = R.drawable.everyday_handbag,
+            nameResourceId = R.string.bundled_image_handbag_name,
+            defaultDescriptionResourceId = R.string.bundled_image_handbag_description,
         ),
     )
 

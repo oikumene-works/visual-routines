@@ -15,6 +15,12 @@ import java.util.UUID
 internal enum class ImageImportFailure { UNREADABLE, UNSUPPORTED, TOO_LARGE, STORAGE }
 internal class ImageImportException(val failure: ImageImportFailure) : Exception()
 
+/** Import boundaries, distinct from later publication and preview decoding. */
+internal enum class ImageImportOperation(val code: String) {
+    PrepareDraft("prepare_draft"),
+    Import("import"),
+}
+
 /**
  * Owns immutable normalized images and restorable draft leases. Callers share
  * this monitor with routine mutations so collection never races a commit.
@@ -23,6 +29,7 @@ internal class ImageImportException(val failure: ImageImportFailure) : Exception
 internal class ImportedImageStore(
     private val imagesDirectory: File,
     private val draftsDirectory: File,
+    private val errorLogger: TechnicalErrorLogger = TechnicalErrorLogger.Disabled,
 ) {
     private var recovered = false
     private val activeDrafts = mutableSetOf<String>()
@@ -38,8 +45,12 @@ internal class ImportedImageStore(
     }
 
     /** Pins existing references too, so a live editor never loses its preview. */
-    @Synchronized
-    fun beginDraft(draftId: String, existingIds: Set<String>) {
+    fun beginDraft(draftId: String, existingIds: Set<String>) =
+        withImportFailureReporting(ImageImportOperation.PrepareDraft) {
+            synchronized(this) { beginDraftLocked(draftId, existingIds) }
+        }
+
+    private fun beginDraftLocked(draftId: String, existingIds: Set<String>) {
         require(isAssetId(draftId))
         recoverDraft(draftId)
         val directory = File(draftsDirectory, draftId)
@@ -63,8 +74,12 @@ internal class ImportedImageStore(
      * Reads at most 32 MiB, inspects bounds before decoding, then writes an
      * oriented PNG of at most 1600 pixels per side. Original bytes are temporary.
      */
-    @Synchronized
-    fun importImage(draftId: String, openSource: () -> InputStream?): String {
+    fun importImage(draftId: String, openSource: () -> InputStream?): String =
+        withImportFailureReporting(ImageImportOperation.Import) {
+            synchronized(this) { importImageLocked(draftId, openSource) }
+        }
+
+    private fun importImageLocked(draftId: String, openSource: () -> InputStream?): String {
         val directory = File(draftsDirectory, draftId)
         if (draftId !in activeDrafts || !directory.isDirectory) {
             throw ImageImportException(ImageImportFailure.STORAGE)
@@ -154,6 +169,16 @@ internal class ImportedImageStore(
         } finally {
             bitmap?.recycle()
             source.delete()
+        }
+    }
+
+    private inline fun <T> withImportFailureReporting(operation: ImageImportOperation, action: () -> T): T {
+        return try {
+            action()
+        } catch (error: ImageImportException) {
+            // Report after cleanup and the synchronized block; preserve the exact error.
+            errorLogger.imageImportFailed(operation, error.failure)
+            throw error
         }
     }
 
@@ -306,26 +331,44 @@ internal class ImportedImageStore(
 internal class ImageRoutineRepository(
     private val delegate: RoutineRepository,
     private val images: ImportedImageStore,
+    private val errorLogger: TechnicalErrorLogger = TechnicalErrorLogger.Disabled,
 ) : RoutineRepository {
+    override val bundledContent get() = delegate.bundledContent
+
     override fun loadCatalog(): RoutineCatalog = synchronized(images) {
         delegate.loadCatalog().also(images::observeCatalog)
     }
-    override fun createRoutine(routineId: String, title: String, steps: List<RoutineStepContent>): RoutineCatalog =
-        mutate(steps) { delegate.createRoutine(routineId, title, steps) }
-    override fun updateRoutine(routineId: String, title: String, steps: List<RoutineStepContent>): RoutineCatalog =
-        mutate(steps) { delegate.updateRoutine(routineId, title, steps) }
+    override fun createRoutine(routineId: String, title: String, steps: List<RoutineStepContent>,
+        readingLanguage: RoutineReadingLanguage): RoutineCatalog =
+        mutate(steps) { delegate.createRoutine(routineId, title, steps, readingLanguage) }
+    override fun updateRoutine(routineId: String, title: String, steps: List<RoutineStepContent>,
+        readingLanguage: RoutineReadingLanguage): RoutineCatalog =
+        mutate(steps) { delegate.updateRoutine(routineId, title, steps, readingLanguage) }
+    // Title changes share the document lock but cannot publish or orphan an image.
+    override fun correctNames(change: RoutineNameChange): RoutineCatalog =
+        synchronized(images) { delegate.correctNames(change) }
+
     override fun deleteRoutine(routineId: String): RoutineCatalog = mutate(emptyList()) { delegate.deleteRoutine(routineId) }
     override fun reorderUserRoutines(routineIds: List<String>): RoutineCatalog =
         mutate(emptyList()) { delegate.reorderUserRoutines(routineIds) }
 
-    private fun mutate(steps: List<RoutineStepContent>, action: () -> RoutineCatalog): RoutineCatalog = synchronized(images) {
-        val before = loadCatalog()
+    private fun mutate(steps: List<RoutineStepContent>, action: () -> RoutineCatalog): RoutineCatalog {
+        var publicationFailed = false
         try {
-            images.prepareForSave(steps.mapNotNull { it.image }
-                .filter { it.source == RoutineImageSource.IMPORTED }.mapTo(mutableSetOf()) { it.assetId })
-        } catch (_: ImageImportException) {
-            throw RoutineStoreException("Could not retain the selected image.")
+            return synchronized(images) {
+                val before = loadCatalog()
+                try {
+                    images.prepareForSave(steps.mapNotNull { it.image }
+                        .filter { it.source == RoutineImageSource.IMPORTED }.mapTo(mutableSetOf()) { it.assetId })
+                } catch (_: ImageImportException) {
+                    publicationFailed = true
+                    throw RoutineStoreException("Could not retain the selected image.")
+                }
+                action().also { after -> images.collectAfterMutation(before, after) }
+            }
+        } finally {
+            // Report once after image cleanup and this monitor, without changing the save result.
+            if (publicationFailed) errorLogger.imagePublicationFailed()
         }
-        action().also { after -> images.collectAfterMutation(before, after) }
     }
 }

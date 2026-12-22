@@ -42,8 +42,8 @@ class AmoledPrototypeTest {
     private val palette = mutableStateOf<ThemePalette?>(ThemePalette.Black)
     private var hostView: View? = null
 
-    private fun freshState() = VisualRoutinesState(
-        SharedPreferencesSessionStore(application), application.routineRepository,
+    private fun freshState() = testState(
+        application, application.routineRepository,
         SharedPreferencesSettingsStore(application),
     )
 
@@ -119,12 +119,18 @@ class AmoledPrototypeTest {
         capture("gallery-paused")
         compose.runOnIdle { state.openSettings() }
         capture("gallery-settings")
+        compose.onNodeWithTag("settings-appearance").performScrollTo().performClick()
+        compose.onNodeWithTag("dark-style-black").performScrollTo().assertIsDisplayed()
+        capture("gallery-appearance")
+        compose.onNodeWithContentDescription("Back").performClick()
+        compose.onNodeWithTag("settings-feedback").performScrollTo().performClick()
         compose.onNodeWithText("Copy email address").performScrollTo().assertIsDisplayed()
+        capture("gallery-feedback")
         compose.runOnIdle { state.openPrivacyPolicy() }
         capture("gallery-privacy")
         compose.runOnIdle { state.openManageRoutines() }
         capture("gallery-management")
-        compose.runOnIdle { state.openExampleChooser() }
+        compose.runOnIdle { state.openCopyChooser() }
         capture("gallery-examples")
         compose.runOnIdle { state.openRoutineStart("prepare-for-exercise") }
         capture("gallery-start")

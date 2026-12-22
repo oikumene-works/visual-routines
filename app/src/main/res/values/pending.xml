@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="finish_check_needed">Could not read the completion history.\n\nThe app could not check whether you finished this routine or paused it.</string>
+    <string name="finish_check_failed">Still unable to read the completion history.\n\nThe app could not check whether you finished this routine or paused it.\n\nYou can use other routines and try again later.</string>
+    <!-- Spoken label when several routines have a retry button. Action, then routine name. -->
+    <string name="finish_check_retry_named">%1$s. Routine %2$s</string>
+    <!-- Sentence openings in Calendar.DAY_OF_WEEK order. -->
+    <string-array name="finish_check_weekdays">
+        <item>Sunday’s</item>
+        <item>Monday’s</item>
+        <item>Tuesday’s</item>
+        <item>Wednesday’s</item>
+        <item>Thursday’s</item>
+        <item>Friday’s</item>
+        <item>Saturday’s</item>
+    </string-array>
+    <string name="finish_check_date">The %1$s</string>
+    <string name="finish_check_recorded">%1$s completion is already in your history. You can start the routine again.</string>
+    <string name="finish_check_pending">%1$s completion is waiting to be recorded. You can start the routine again.</string>
+    <string name="pending_record_scope">Which pending completions should be recorded?</string>
+    <string name="pending_scope_all">All routines</string>
+    <string name="pending_scope_one">One routine</string>
+    <string name="pending_all">All routines</string>
+    <string name="pending_selector">Choose a routine to record</string>
+    <plurals name="pending_start_selected">
+        <item quantity="one">Try recording this routine’s completion</item>
+        <item quantity="other">Try recording this routine’s completions</item>
+    </plurals>
+    <string name="pending_total">Completions waiting to be recorded: %1$d</string>
+    <string name="pending_completion_date">Completion date</string>
+    <!-- Standalone weekday names in Calendar.DAY_OF_WEEK order, starting with Sunday. -->
+    <string-array name="pending_weekdays">
+        <item>Sunday</item>
+        <item>Monday</item>
+        <item>Tuesday</item>
+        <item>Wednesday</item>
+        <item>Thursday</item>
+        <item>Friday</item>
+        <item>Saturday</item>
+    </string-array>
+    <string name="pending_routines">Routines: %1$d</string>
+    <string name="pending_recording">Recording completions in history…</string>
+    <plurals name="pending_preservation">
+        <item quantity="one">The app will keep the details until the end of this routine’s retention period. You can try recording the completion later.</item>
+        <item quantity="other">Completions still waiting to be recorded will be kept until the end of each routine’s retention period. You can try recording them later.</item>
+    </plurals>
+    <string name="pending_success_one">This completion has now been recorded in history.</string>
+    <string name="pending_success_selected">All previously pending completions for this routine (%1$d) have now been recorded in history.</string>
+    <string name="pending_success_all">All previously pending completions (%1$d) have now been recorded in history.</string>
+    <string name="pending_retry_all">Try recording pending completions again</string>
+    <string name="pending_pick_one">Choose one routine from the list</string>
+    <plurals name="pending_no_success">
+        <item quantity="one">Could not record this completion in history.</item>
+        <item quantity="other">Could not record any of these completions.</item>
+    </plurals>
+    <plurals name="pending_unknown">
+        <item quantity="one">Could not verify whether this completion was recorded in history.</item>
+        <item quantity="other">Could not verify which completions were recorded.</item>
+    </plurals>
+    <string name="pending_check">Check the recording result</string>
+    <string name="pending_changed">The list of pending completions has changed. Check the current list from Home.</string>
+    <string name="pending_unavailable_name">Routine name unavailable</string>
+    <plurals name="pending_delete_entry">
+        <item quantity="one">Delete the completion waiting to be recorded</item>
+        <item quantity="other">Delete completions waiting to be recorded</item>
+    </plurals>
+    <string name="pending_delete_scope">Which completions waiting to be recorded should be deleted?</string>
+    <string name="pending_delete_selector">Choose a routine</string>
+    <plurals name="pending_delete_selected">
+        <item quantity="one">Delete this routine’s completion waiting to be recorded?</item>
+        <item quantity="other">Delete this routine’s completions waiting to be recorded?</item>
+    </plurals>
+    <string name="pending_delete_all">Delete all completions waiting to be recorded?</string>
+    <string name="pending_unchanged">Recorded completions will stay as they are.</string>
+    <string name="pending_cancel_delete">Do not delete</string>
+    <plurals name="pending_confirm_delete">
+        <item quantity="one">Delete the pending completion</item>
+        <item quantity="other">Delete the pending completions</item>
+    </plurals>
+    <string name="pending_deleted_all">All completions that were waiting to be recorded (%1$d) were deleted.</string>
+    <plurals name="pending_delete_failure">
+        <item quantity="one">Could not delete the completion waiting to be recorded.\n\nThe completion was not deleted.</item>
+        <item quantity="other">Could not delete the completions waiting to be recorded.\n\nNo completions were deleted.</item>
+    </plurals>
+    <string name="pending_delete_unknown">Could not verify the deletion result.</string>
+    <string name="pending_check_delete">Check the deletion result</string>
+    <plurals name="pending_deleting">
+        <item quantity="one">Deleting the pending completion…</item>
+        <item quantity="other">Deleting pending completions…</item>
+    </plurals>
+    <string name="pending_checking">Checking the result…</string>
+    <plurals name="pending_short">
+        <item quantity="one">%1$d pending completion</item>
+        <item quantity="other">%1$d pending completions</item>
+    </plurals>
+    <plurals name="pending_start">
+        <item quantity="one">Try recording the completion</item>
+        <item quantity="other">Try recording the completions</item>
+    </plurals>
+    <plurals name="pending_retry_selected">
+        <item quantity="one">Try recording the pending completion</item>
+        <item quantity="other">Try recording the pending completions</item>
+    </plurals>
+    <plurals name="pending_recorded">
+        <item quantity="one">%1$d completion has been recorded in history.</item>
+        <item quantity="other">%1$d completions have been recorded in history.</item>
+    </plurals>
+    <plurals name="pending_still_waiting">
+        <item quantity="one">%1$d completion is still waiting to be recorded.</item>
+        <item quantity="other">%1$d completions are still waiting to be recorded.</item>
+    </plurals>
+    <plurals name="pending_result">
+        <item quantity="one">Recording result (%1$d completion)</item>
+        <item quantity="other">Recording result (%1$d completions)</item>
+    </plurals>
+    <plurals name="pending_part_saved">
+        <item quantity="one">%1$d of the completions was recorded in history.</item>
+        <item quantity="other">%1$d of the completions were recorded in history.</item>
+    </plurals>
+    <plurals name="pending_part_waiting">
+        <item quantity="one">%1$d completion is still waiting to be recorded.</item>
+        <item quantity="other">%1$d completions are still waiting to be recorded.</item>
+    </plurals>
+    <plurals name="pending_remove_selected">
+        <item quantity="one">This would permanently delete %1$d pending completion from this device.</item>
+        <item quantity="other">This would permanently delete %1$d pending completions from this device.</item>
+    </plurals>
+    <plurals name="pending_remove_all">
+        <item quantity="one">This would permanently delete a total of %1$d pending completion from this device.</item>
+        <item quantity="other">This would permanently delete a total of %1$d pending completions from this device.</item>
+    </plurals>
+    <plurals name="pending_deleted_selected">
+        <item quantity="one">%1$s: %2$d completion that was waiting to be recorded was deleted.</item>
+        <item quantity="other">%1$s: %2$d completions that were waiting to be recorded were deleted.</item>
+    </plurals>
+</resources>

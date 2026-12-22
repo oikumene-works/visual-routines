@@ -48,7 +48,7 @@ class PrivacyPolicyScreenshotTest {
         fontScale: Float,
         content: @Composable (VisualRoutinesState) -> Unit,
     ) {
-        val state = VisualRoutinesState(PrivacyPolicyScreenshotSessionStore)
+        val state = testState(FakeSessionStore(), resourceExampleRepository())
         captureRoboImage {
             val density = LocalDensity.current
             CompositionLocalProvider(
@@ -60,12 +60,4 @@ class PrivacyPolicyScreenshotTest {
             }
         }
     }
-}
-
-private object PrivacyPolicyScreenshotSessionStore : SessionStore {
-    override fun load(routines: List<Routine>): ActiveSession? = null
-
-    override fun save(session: ActiveSession) = Unit
-
-    override fun clear() = Unit
 }

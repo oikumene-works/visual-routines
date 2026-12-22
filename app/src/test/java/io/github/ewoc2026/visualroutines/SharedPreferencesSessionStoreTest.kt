@@ -16,8 +16,8 @@ import org.robolectric.annotation.Config
 class SharedPreferencesSessionStoreTest {
     private val application get() = ApplicationProvider.getApplicationContext<VisualRoutinesApplication>()
     private val preferences get() = application.getSharedPreferences("active_routine", Context.MODE_PRIVATE)
-    private val routine = BundledRoutines.all.first()
-    private fun freshState() = VisualRoutinesState(SharedPreferencesSessionStore(application), application.routineRepository)
+    private val routine = resourceExamples().first()
+    private fun freshState() = testState(application, application.routineRepository)
 
     private fun checkInvalidValue(change: SharedPreferences.Editor.() -> Unit) {
         application.routineRepository.createRoutine(
@@ -52,6 +52,16 @@ class SharedPreferencesSessionStoreTest {
 
     @Test fun wrongTypedRoutineIdDoesNotPreventStartup() = checkInvalidValue { putInt("routine_id", 1) }
 
+    @Test fun wrongTypedBundledLanguagePreservesProgressAndOtherData() = checkInvalidValue {
+        putInt("bundled_content_language", 1)
+    }
+
+    @Test fun languageMetadataWithALegacyCursorDoesNotRewriteTheMixedSnapshot() = checkInvalidValue {
+        remove("current_step_id")
+        putInt("current_step", 1)
+        putString("bundled_content_language", "en")
+    }
+
     @Test fun wrongTypedLegacyCursorDoesNotRewritePreferences() = checkInvalidValue {
         remove("current_step_id")
         putString("current_step", "1")
@@ -73,8 +83,8 @@ class SharedPreferencesSessionStoreTest {
             routine.steps[0].id to StepStatus.DONE,
             routine.steps[1].id to StepStatus.SKIPPED,
         ))
-        SharedPreferencesSessionStore(application).save(saved)
-        assertEquals(saved, freshState().activeSession)
+        application.seedLegacy(saved)
+        assertEquals(saved.copy(bundledContentLanguage = "en"), freshState().activeSession)
     }
 
     @Test fun validLegacyProgressStillMigratesThroughTheRealStore() {
@@ -87,8 +97,8 @@ class SharedPreferencesSessionStoreTest {
         assertEquals(ActiveSession(routine.id, routine.steps[2].id, mapOf(
             routine.steps[0].id to StepStatus.DONE,
             routine.steps[1].id to StepStatus.SKIPPED,
-        )), state.activeSession)
-        assertEquals(routine.steps[2].id, preferences.getString("current_step_id", null))
+        ), "en"), state.activeSession)
+        assertEquals(routine.steps[2].id, application.savedRuns().values.single().session.currentStepId)
         assertFalse(preferences.contains("current_step"))
     }
 }

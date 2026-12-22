@@ -19,6 +19,7 @@ internal class DebugIntentActivity : ComponentActivity() {
             this,
             VisualRoutinesViewModel.Factory(applicationContext),
         )[VisualRoutinesViewModel::class.java]
+        viewModel.state.refreshBundledContent()
         if (savedInstanceState == null) {
             applyIntentCommand(intent)
         }
@@ -34,7 +35,7 @@ internal class DebugIntentActivity : ComponentActivity() {
 
     private fun applyIntentCommand(intent: Intent) {
         val stateAction = DebugIntentCommand.from(intent)
-        viewModel.state.apply(stateAction)
+        viewModel.state.whenProgressReady { viewModel.state.apply(stateAction) }
     }
 
     private fun render() {
@@ -49,7 +50,7 @@ private sealed interface DebugIntentCommand {
 
     data object CleanHome : DebugIntentCommand {
         override fun apply(state: VisualRoutinesState): Boolean {
-            state.clearSessionAndOpenHome()
+            state.backHome()
             return true
         }
     }
@@ -80,21 +81,13 @@ private sealed interface DebugIntentCommand {
         override fun apply(state: VisualRoutinesState): Boolean = state.openHomeWithPausedSession(routineId, stepNumber)
     }
 
-    data class ReplaceDialog(
-        val pausedRoutineId: String,
-        val stepNumber: Int,
-        val replacementRoutineId: String,
-    ) : DebugIntentCommand {
-        override fun apply(state: VisualRoutinesState): Boolean {
-            return state.openReplaceDialog(pausedRoutineId, stepNumber, replacementRoutineId)
-        }
-    }
-
     data class ResetDialog(val routineId: String, val stepNumber: Int) : DebugIntentCommand {
         override fun apply(state: VisualRoutinesState): Boolean {
             val opened = state.openHomeWithPausedSession(routineId, stepNumber)
             if (opened) {
-                state.requestReset()
+                state.whenProgressReady {
+                    state.progress.runs[routineId]?.let(state::requestReset)
+                }
             }
             return opened
         }
@@ -111,15 +104,12 @@ private sealed interface DebugIntentCommand {
         private const val ACTION_ROUTINE_START = "io.github.ewoc2026.visualroutines.debug.ROUTINE_START"
         private const val ACTION_RUNNER = "io.github.ewoc2026.visualroutines.debug.RUNNER"
         private const val ACTION_PAUSED_HOME = "io.github.ewoc2026.visualroutines.debug.PAUSED_HOME"
-        private const val ACTION_REPLACE_DIALOG = "io.github.ewoc2026.visualroutines.debug.REPLACE_DIALOG"
         private const val ACTION_RESET_DIALOG = "io.github.ewoc2026.visualroutines.debug.RESET_DIALOG"
         private const val ACTION_RESTART_DIALOG = "io.github.ewoc2026.visualroutines.debug.RESTART_DIALOG"
         private const val ACTION_COMPLETE = "io.github.ewoc2026.visualroutines.debug.COMPLETE"
         private const val EXTRA_ROUTINE_ID = "routine_id"
-        private const val EXTRA_REPLACEMENT_ROUTINE_ID = "replacement_routine_id"
         private const val EXTRA_STEP_NUMBER = "step"
         private const val DEFAULT_ROUTINE_ID = "prepare-for-exercise"
-        private const val DEFAULT_REPLACEMENT_ROUTINE_ID = "clean-a-room"
         private const val DEFAULT_STEP_NUMBER = 1
         private const val TAG = "VRDebugIntent"
 
@@ -131,11 +121,6 @@ private sealed interface DebugIntentCommand {
                 ACTION_ROUTINE_START -> RoutineStart(intent.routineId())
                 ACTION_RUNNER -> Runner(intent.routineId(), intent.stepNumber())
                 ACTION_PAUSED_HOME -> PausedHome(intent.routineId(), intent.stepNumber())
-                ACTION_REPLACE_DIALOG -> ReplaceDialog(
-                    pausedRoutineId = intent.routineId(),
-                    stepNumber = intent.stepNumber(),
-                    replacementRoutineId = intent.replacementRoutineId(),
-                )
                 ACTION_RESET_DIALOG,
                 ACTION_RESTART_DIALOG -> ResetDialog(intent.routineId(), intent.stepNumber())
                 ACTION_COMPLETE -> Complete(intent.routineId())
@@ -150,10 +135,6 @@ private sealed interface DebugIntentCommand {
         }
 
         private fun Intent.routineId(): String = getStringExtra(EXTRA_ROUTINE_ID) ?: DEFAULT_ROUTINE_ID
-
-        private fun Intent.replacementRoutineId(): String {
-            return getStringExtra(EXTRA_REPLACEMENT_ROUTINE_ID) ?: DEFAULT_REPLACEMENT_ROUTINE_ID
-        }
 
         private fun Intent.stepNumber(): Int = getIntExtra(EXTRA_STEP_NUMBER, DEFAULT_STEP_NUMBER)
     }
@@ -193,7 +174,7 @@ internal val prefilledCreateRoutineDraft = CreateRoutineDraft(
             ),
         ),
         RoutineStepContent(
-            instruction = "Finish the bed with the bedspread.",
+            instruction = "Put the bedspread on the bed.",
             image = RoutineStepImage(
                 source = RoutineImageSource.BUNDLED,
                 assetId = "bed-linen-finish-with-bedspread",

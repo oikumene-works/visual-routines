@@ -23,13 +23,16 @@ class AppearanceAccessibilityTest {
 
     @Test fun bothGroupsRemainAccessibleInLightAndBlack() {
         compose.enableAccessibilityChecks()
-        val state = VisualRoutinesState(AppearanceEmptySessionStore).apply { openSettings() }
+        val state = accessibilityState(resourceExampleRepository()).apply { openSettings() }
         compose.setContent { VisualRoutinesApp(state) }
+        compose.onNodeWithTag("settings-appearance").performScrollTo().performClick()
         compose.onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsProperties.Selected), useUnmergedTree = true).assertCountEquals(5)
         compose.onNodeWithTag("dark-style-black").performScrollTo().performClick().assertIsSelected()
         compose.onNodeWithTag("appearance-light").performScrollTo().performClick()
-        compose.onNodeWithTag("dark-style-black").performScrollTo().assertIsNotEnabled().assertIsSelected()
-        compose.onNodeWithText("Choose System or Dark to change this.").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithTag("dark-style-black").performScrollTo().assertIsEnabled().assertIsSelected()
+        compose.onNodeWithTag("dark-style-standard").performScrollTo().performClick().assertIsSelected()
+        compose.onNodeWithTag("dark-style-black").performScrollTo().performClick().assertIsSelected()
+        compose.onNodeWithText("Used when the appearance is dark.").performScrollTo().assertIsDisplayed()
         compose.onRoot().tryPerformAccessibilityChecks()
         compose.onNodeWithTag("appearance-dark").performScrollTo().performClick()
         for (tag in listOf("appearance-system", "appearance-light", "appearance-dark", "dark-style-standard", "dark-style-black")) {
@@ -37,7 +40,8 @@ class AppearanceAccessibilityTest {
             compose.onRoot().tryPerformAccessibilityChecks()
         }
         compose.onNodeWithTag("dark-style-black").assertIsSelected().assertIsEnabled()
-        compose.onNodeWithText("Copy email address").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithContentDescription("Back").performClick()
+        compose.onNodeWithText("Feedback").performScrollTo().assertIsDisplayed().assertHasClickAction()
     }
 
     /** One explicitly cued listening stage; assertions establish focus, not heard speech. */
@@ -50,12 +54,13 @@ class AppearanceAccessibilityTest {
         assumeTrue(Settings.Secure.getString(instrumentation.targetContext.contentResolver,
             Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES).orEmpty().contains("talkback", true))
         val automation = instrumentation.getUiAutomation(UiAutomation.FLAG_DONT_SUPPRESS_ACCESSIBILITY_SERVICES)
-        val state = VisualRoutinesState(AppearanceEmptySessionStore).apply {
+        val state = accessibilityState(resourceExampleRepository()).apply {
             updateDarkThemeStyle(DarkThemeStyle.Black)
             updateAppearanceMode(AppearanceMode.Light)
             openSettings()
         }
         compose.setContent { VisualRoutinesApp(state) }
+        compose.onNodeWithTag("settings-appearance").performScrollTo().performClick()
         Thread.sleep(5_000)
 
         fun focusedLabel(label: String): Boolean {
@@ -86,11 +91,11 @@ class AppearanceAccessibilityTest {
         when (stage) {
             "calibration" -> focus("Light")
             "groups" -> {
-                focus("Appearance", option = false)
+                focus("Theme", option = false)
                 for (label in listOf("System", "Light", "Dark")) focus(label)
                 focus("Dark theme style", option = false)
                 for (label in listOf("Standard", "Black (AMOLED)")) focus(label)
-                focus("Choose System or Dark to change this.", option = false)
+                focus("Used when the appearance is dark.", option = false)
             }
             "transition" -> {
                 val system = focus("System")
@@ -130,10 +135,4 @@ private fun AccessibilityNodeInfo.appearanceDescendants(): List<AccessibilityNod
         add(node)
         repeat(node.childCount) { node.getChild(it)?.let(pending::addLast) }
     }
-}
-
-private object AppearanceEmptySessionStore : SessionStore {
-    override fun load(routines: List<Routine>): ActiveSession? = null
-    override fun save(session: ActiveSession) = Unit
-    override fun clear() = Unit
 }

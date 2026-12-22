@@ -102,6 +102,57 @@ class ImportedImageStoreTest {
         assertNotNull(restarted.decode(newId, 400))
     }
 
+    @Test fun editingAndDeletingTheSourceLeavesTheImageInTheCopyUsable() = checkCopyImage(deleteSource = true)
+
+    @Test fun editingAndDeletingTheCopyLeavesTheOriginalImageUsable() = checkCopyImage(deleteSource = false)
+
+    private fun checkCopyImage(deleteSource: Boolean) {
+        val file = File(root, "routines.json")
+        fun open(images: ImportedImageStore) = testState(FakeSessionStore(),
+            ImageRoutineRepository(JsonRoutineRepository(JsonRoutineStore(file), emptyList()), images))
+
+        store.beginDraft(draft, emptySet())
+        val input = source()
+        val asset = store.importImage(draft) { input.inputStream() }
+        val state = open(store)
+        assertTrue(state.createRoutine("Clean", listOf(RoutineStepContent("Get the cloth.", image = reference(asset)))))
+        store.finishDraft(draft)
+        assertTrue(input.delete())
+        val originalId = state.userRoutineIds.single()
+        state.openRoutineCopy(originalId)
+        val copy = state.screen as AppScreen.CreateRoutine
+        assertTrue(state.createRoutine(copy.draft.title, copy.draft.steps))
+        val victim = if (deleteSource) originalId else copy.routineId
+        val kept = state.routine(if (deleteSource) copy.routineId else originalId)
+        assertEquals(reference(asset), kept.steps.single().image)
+        assertEquals(1, committed.listFiles()!!.size)
+
+        val editor = open(ImportedImageStore(committed, drafts))
+        editor.openEditRoutine(victim)
+        val edit = (editor.screen as AppScreen.EditRoutine).draft
+        val step = edit.steps.single()
+        assertEquals(reference(asset), step.image)
+        assertTrue(editor.updateRoutine(victim, "Edited", listOf(step.copy(
+            instruction = "Use the cloth.", image = reference(asset).copy(descriptionOverride = "Edited description."),
+        ))))
+        assertEquals(kept, editor.routine(kept.id))
+        editor.requestDeleteRoutine(victim)
+        editor.confirmDeleteRoutine(victim)
+
+        val images = ImportedImageStore(committed, drafts)
+        images.recoverDraft(null)
+        val restarted = open(images)
+        assertEquals(listOf(kept), restarted.routines)
+        val bitmap = requireNotNull(images.decode(asset, 400))
+        assertEquals(Color.BLUE, bitmap.getPixel(0, 0))
+        bitmap.recycle()
+        restarted.openManageRoutines()
+        restarted.requestDeleteRoutine(kept.id)
+        restarted.confirmDeleteRoutine(kept.id)
+        assertTrue(restarted.userRoutineIds.isEmpty())
+        assertNull(images.decode(asset, 400))
+    }
+
     @Test fun deletingLastReferenceCollectsImageButAnotherRoutineProtectsIt() {
         store.beginDraft(draft, emptySet())
         val id = store.importImage(draft) { source().inputStream() }

@@ -1,18 +1,19 @@
 # Bundled Image Provenance
 
-Updated: 2026-09-17
+Updated: 2026-12-12
 
 ## Scope
 
-This record covers the four grayscale `Change bed linen` images first bundled
-with Visual Routines. The images were generated as project assets outside the
-app. Visual Routines does not generate images at runtime.
+This record covers the four grayscale `Change bed linen` images and
+[seven everyday objects](#everyday-objects). Codex compiled the provenance
+from project records and the accepted files. All generation took place
+outside Visual Routines.
 
 The accepted files are 1448 x 1086 pixel, 4:3, 8-bit sRGB PNG images. They were
 copied into `app/src/main/res/drawable-nodpi` byte-for-byte without resizing,
 cropping, recompression, or other post-generation processing.
 
-## Generation Source And Settings
+## Bed linen generation source and settings
 
 - Tool: the OpenAI image generation tool exposed to Codex as `image_gen`.
 - Generation dates: the original set was generated on 2026-07-29; the accepted
@@ -239,14 +240,131 @@ part of the interface because it was not used during the physical task. This
 bounded observation does not establish benefit for every intended user;
 complete visible text remained primary.
 
+## Everyday objects
+
+Codex generated the seven illustrations with ImageGen. The style reference
+was the project's finished bed with bedspread. The maintainer obtained
+blind first interpretations from ChatGPT and selected the drafts, including
+the angled phone and the toothbrush with its handle at the lower right.
+On December 12, 2026 the maintainer confirmed clear recognition of all seven
+on a side-by-side comparison from the A36 picker and approved the same
+CC0 terms as for the original four assets.
+
+The PNG metadata identifies `ChatGPT`, `gpt-image`, `OpenAI Media Service API`
+and `trainedAlgorithmicMedia`. No more specific model or sampling settings
+were recorded for these files. Dates below are UTC from the embedded
+metadata. Codex checked the dimensions, color format and hashes against the
+reviewed originals. The project supplied the reference art and both edit
+inputs. The selected files use no outside photographs or downloaded artwork.
+They follow the project's asset policy and can accompany the GPL application
+under the separate [asset dedication](#distribution).
+
+| Stable asset id | Repository file | Accepted source | Date | SHA-256 |
+| --- | --- | --- | --- | --- |
+| `everyday-payment-card` | `everyday_payment_card.png` | `27788f62.png` | 2026-12-08 | `2526440cef9977af947d6e98d0bc07bcbfe226b0f115a22ce8e8199624e9ddd1` |
+| `everyday-keys` | `everyday_keys.png` | `e8dc11a8.png` | 2026-12-08 | `4ce5b37d82f5b7c01b1f1897350f35de71339183f853dfb70fd677063f70301c` |
+| `everyday-phone` | `everyday_phone.png` | `b8fc88c3.png` | 2026-12-08 | `695f749b7202fbe740f7dcfdb17520346f8c84a50184b6da0633a7c32eb2aa73` |
+| `everyday-water-bottle` | `everyday_water_bottle.png` | `a25d6d52.png` | 2026-12-08 | `2f90202218936bd4b836f403726782761e090238e7d2a39f6c436ba40ecb841a` |
+| `everyday-toothbrush` | `everyday_toothbrush.png` | `bd818f26.png` | 2026-12-08 | `3c2158e9f04aa2580cf0aa906f9736e800d00c42610d3df0231ceafc13ff7121` |
+| `everyday-wallet` | `everyday_wallet.png` | `4217fe0e.png` | 2026-12-11 | `5f83f8d90398aa549ad41dea4b5263ad58c7b7c6048b9214366a9fe8bb42c3d2` |
+| `everyday-handbag` | `everyday_handbag.png` | `bd25e078.png` | 2026-12-11 | `0051386a156e9a195e2e61442058b288e20888807aafc3190ce3a22d5bb25d47` |
+
+### Generation and edit prompts
+
+#### Payment card
+
+```text
+Draw one everyday payment card for Visual Routines, an Android app that shows one routine step at a time. Use the attached illustration of a made bed as a reference for its fine dark outlines, soft grayscale shading and quiet, even light.
+
+Show the front of the card face up, viewed from almost directly above. Give it familiar bank-card proportions, gently rounded corners and a matte, medium-gray surface. Place a lighter contact chip on the left, with a few distinct segments that remain visible in a small phone thumbnail. Leave the rest of the card face plain, without lettering, numbers or branding.
+
+Use a 4:3 landscape canvas. Center the card on a plain, light background and let it fill about three quarters of the image width. Keep all four corners visible. A faint shadow along one edge should suggest the thickness of the plastic. The card is the only object in the image.
+```
+
+#### Keys
+
+```text
+Draw two ordinary metal house keys on one round key ring for Visual Routines, an Android app that shows one routine step at a time. Use the attached illustration of a made bed as a reference for its fine dark outlines, soft grayscale shading and quiet, even light.
+
+Show the keys resting on a plain, light surface, viewed from above. The ring passes through a hole in the head of each key. Let the keys fan out naturally from the ring, leaving a visible gap between their blades. Give each blade a simple notched edge that remains recognizable in a small phone thumbnail.
+
+Use a 4:3 landscape canvas. Arrange the pair on a slight diagonal, large enough to see both tips and the complete ring, with a clear margin on every side. Give the metal a matte finish and a faint contact shadow. The two unmarked keys and their ring are the only objects in the image.
+```
+
+#### Phone
+
+```text
+Draw one everyday smartphone for Visual Routines, an Android app that shows one routine step at a time. Use the attached illustration of a made bed as a reference for its fine dark outlines, soft grayscale shading and quiet, even light.
+
+Show the phone lying face up on a plain, light surface, with its long axis nearly vertical. View it from just off overhead so one slim side edge and a single side button are visible. Give it gently rounded corners, a blank dark-gray glass screen, a narrow frame and a short earpiece slit centered above the screen. Keep the phone unbranded.
+
+Use a 4:3 landscape canvas. Let the phone fill most of the image height, with all four corners visible and a clear margin around it. Keep the outline and screen easy to distinguish at thumbnail size. A faint contact shadow grounds the phone on the surface. The phone is the only object in the image.
+```
+
+Codex edited `366441e1.png` (SHA-256
+`9dd64777f47b66deecf5da4da801784076724ab3ba7c6c041ef11e03dd6e98a1`) with ImageGen.
+
+```text
+Edit the attached grayscale smartphone illustration to make a second draft of the same phone for Visual Routines. Change the viewing angle. The phone is still lying face up on the light surface. Move the viewpoint gently toward the phone's right edge and a little toward its bottom end, about 25 degrees away from directly overhead. Show the broad front and a slim but clearly visible right side face with the single side button. Let a little of the bottom edge be visible. Use mild perspective foreshortening and a soft, close contact shadow so the phone reads as a thin physical object resting on the surface. Keep the long axis close to vertical in the frame. The sense of depth should come from seeing the side and front together, rather than from simply rotating a flat front view inside the picture.
+
+Preserve this phone's proportions, rounded corners, dark blank screen, slim frame, and the short centered horizontal earpiece above the display. Keep the screen and earpiece clear at thumbnail size. Preserve the calm grayscale drawing style, fine outlines, restrained shading and quiet light of the original. Use the same plain background and landscape 4:3 canvas, the whole phone comfortably inside the frame. Keep the phone unbranded and alone.
+```
+
+#### Water bottle
+
+```text
+Draw one reusable water bottle for Visual Routines, an Android app that shows one routine step at a time. Use the attached illustration of a made bed as a reference for its fine dark outlines, soft grayscale shading and quiet, even light.
+
+Show the bottle standing upright on a plain, light surface, viewed from slightly above. Give it a cylindrical body that fits in one hand, rounded shoulders and a short, narrower neck. Fit a closed screw cap with a small oval carrying loop built into it. Turn the loop toward the viewer so the light background is visible through its opening. Use a light-gray matte finish for the body and a slightly darker gray for the cap. Keep the surface plain and unmarked.
+
+Use a 4:3 landscape canvas. Let the bottle fill most of the image height, with a clear margin above the loop and below the base. Use gentle shading to show the round body and a faint contact shadow beneath it. The bottle is the only object in the image.
+```
+
+#### Toothbrush
+
+```text
+Draw one ordinary manual toothbrush for Visual Routines, an Android app that shows one routine step at a time. Use the attached illustration of a made bed as a reference for its fine dark outlines, soft grayscale shading and quiet, even light.
+
+Show the toothbrush resting on a plain, light surface, with the handle toward the lower left and the brush head toward the upper right. View it slightly from above and from the side so both the height of the bristles and their rows are visible. Give it a simple matte gray handle, a slender neck and a compact, rounded head. Use a few clearly defined tufts of lighter bristles against the darker head so their shape is easy to recognize in a small phone thumbnail.
+
+Use a 4:3 landscape canvas. Let the toothbrush span most of the width, with a clear margin at both ends and a faint contact shadow beneath it. Keep the handle unmarked and the bristles clean and bare. The toothbrush is the only object in the image.
+```
+
+Codex edited `initial-draft.png` (SHA-256
+`a1f445cd791ee5f9c58609806f366aa8c865b3a9e1212ce66ae5c33d19c07159`) with ImageGen.
+
+```text
+Make a horizontal mirror copy of the attached toothbrush illustration. Flip the entire canvas left to right across its vertical centerline, mapping every detail to the opposite side at the same height. In the result the rounded grip end is at the lower right, ready to reach from the right, and the head with bristles is at the upper left. Keep the bristles pointing up and the brush resting on the same surface. Apply this one mirror transformation to the complete image, including its shadow and lighting. Preserve its 4:3 landscape frame, scale, margins, contours, exact handle and bristle design, gray tones and background. No additional changes or objects.
+```
+
+#### Wallet
+
+```text
+Draw a single everyday bifold wallet resting on a plain, light-gray surface. Use the attached illustration of a made bed as a style reference for its fine dark outlines, soft grayscale shading and gentle, even lighting.
+
+Show the wallet from slightly above and to one side. Leave it partly open so the central fold, the long opening of the banknote pocket and two staggered card slots on one inner panel are easy to see. Keep all pockets empty. Give the wallet gently rounded corners and a plain, matte, medium-gray finish.
+
+Center the entire wallet in a 4:3 landscape frame, large enough for its silhouette and pocket edges to read clearly at thumbnail size. Leave clear space around it and add a soft shadow beneath it. The wallet is the only object in the image.
+```
+
+#### Handbag
+
+```text
+Draw a single everyday handbag resting upright on a plain, light-gray surface. Use the attached illustration of a made bed as a style reference for its fine dark outlines, soft grayscale shading and gentle, even lighting.
+
+Give the bag a softly rounded body, a little wider than it is tall, with a flat base and a plain, matte, medium-gray finish. Show it from slightly above and to one side so the front, one side panel and the closed zipper along the top are visible. Two short curved carry handles rise above the bag. Offset them slightly in this view so their outlines are easy to tell apart and the pale background shows through.
+
+Center the whole handbag in a 4:3 landscape frame. Let it fill most of the frame, with clear space above the handles and below the base. Keep the silhouette readable at thumbnail size, the panels unadorned and the shadow beneath the bag soft. The handbag is the only object in the image.
+```
+
 ## Distribution
 
 To the extent possible under law, the Visual Routines project dedicates the
-four accepted PNG files listed in this document to the public domain under
+eleven accepted PNG files listed in this document to the public domain under
 [CC0 1.0 Universal](https://creativecommons.org/publicdomain/zero/1.0/).
 They may be copied, modified, and redistributed, including commercially,
 without attribution.
 
-This dedication applies only to the four listed PNG image assets. Application
+This dedication applies only to the eleven listed PNG image assets. Application
 source code and documentation remain under the repository's
 GPL-3.0-or-later license unless a file states otherwise.

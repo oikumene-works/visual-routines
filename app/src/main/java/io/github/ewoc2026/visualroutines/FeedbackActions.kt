@@ -10,14 +10,14 @@ internal const val FEEDBACK_EMAIL = "visual-routines@oikumene.works"
 
 /** Opens a user-controlled email draft. No message is sent by this application. */
 internal fun openFeedbackEmail(context: Context): Boolean = try {
-    context.startActivity(feedbackEmailIntent())
+    context.startActivity(feedbackEmailIntent(context))
     true
 } catch (_: ActivityNotFoundException) {
     false
 }
 
 /** ACTION_SENDTO excludes generic sharing targets and needs no Internet permission. */
-internal fun feedbackEmailIntent(): Intent = Intent(
+internal fun feedbackEmailIntent(context: Context): Intent = Intent(
     Intent.ACTION_SENDTO,
     Uri.fromParts("mailto", FEEDBACK_EMAIL, null),
-).putExtra(Intent.EXTRA_SUBJECT, "Visual Routines feedback")
+).putExtra(Intent.EXTRA_SUBJECT, context.getString(R.string.feedback_email_subject))

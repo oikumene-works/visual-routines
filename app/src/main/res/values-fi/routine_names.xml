@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="name_taken">Tämänniminen rutiini on jo olemassa. Anna toinen nimi.</string>
+    <string name="name_invisible">Kirjoita nimi, jossa on ainakin yksi näkyvä merkki.</string>
+    <string name="name_changed">Rutiinit ovat muuttuneet. Tarkista nimet uudelleen etusivulta.</string>
+    <plurals name="name_link">
+        <item quantity="one">Tarkista nimi – %1$s</item>
+        <item quantity="other">Tarkista nimet – %2$d rutiinia nimeltä %1$s</item>
+    </plurals>
+    <string name="name_link_row">Tarkista nimet – rutiini %2$d, %1$s</string>
+    <string name="names_two">Kahdella rutiinilla on sama nimi</string>
+    <string name="names_two_left">Kahdella rutiinilla on vielä sama nimi</string>
+    <string name="names_three">Kolmella rutiinilla on sama nimi</string>
+    <string name="names_ten">Kymmenellä rutiinilla on sama nimi</string>
+    <plurals name="names_many">
+        <item quantity="one">Yhdellä rutiinilla on tämä nimi</item>
+        <item quantity="other">%1$d rutiinilla on sama nimi</item>
+    </plurals>
+    <string name="names_intro_two">Sinulla on kaksi rutiinia nimeltä %1$s. Anna toiselle uusi nimi, jotta voit taas käyttää molempia.</string>
+    <string name="names_intro_three">Sinulla on kolme rutiinia nimeltä %1$s. Anna kahdelle niistä uusi nimi, jotta voit taas käyttää kaikkia kolmea.</string>
+    <plurals name="names_intro_many">
+        <item quantity="one">Sinulla on yksi rutiini nimeltä %1$s.</item>
+        <item quantity="other">Sinulla on %2$d rutiinia nimeltä %1$s. Yksi niistä voi säilyttää nykyisen nimensä.</item>
+    </plurals>
+    <plurals name="names_left">
+        <item quantity="one">Vielä yksi nimi vaihdettavana.</item>
+        <item quantity="other">Vielä %1$d nimeä vaihdettavana.</item>
+    </plurals>
+    <!-- In sentences about a specific row, %1$s is the name and %2$s and %3$s are row labels. -->
+    <string name="names_two_remaining">Rutiineilla %2$s ja %3$s on edelleen sama nimi %1$s. Anna toiselle uusi nimi, jotta voit taas käyttää molempia.</string>
+    <string name="names_saved_one">Rutiinin %2$s uusi nimi on %1$s. Voit taas käyttää sitä.</string>
+    <string name="names_other">Voit edelleen käyttää muita rutiineja.</string>
+    <string name="names_locked">Muokkaus on pois päältä. Jos haluat vaihtaa rutiinin nimen, salli ensin muokkaus asetuksissa.</string>
+    <string name="names_options_two">Voit kirjoittaa uuden nimen itse tai antaa sovelluksen lisätä nimen loppuun numeron. Saat itse valita, kumpi rutiini säilyttää nykyisen nimensä.</string>
+    <string name="names_options_many">Voit vaihtaa nimiä yksitellen tai antaa sovelluksen numeroida nimet. Saat itse valita, mikä rutiini säilyttää nykyisen nimensä.</string>
+    <string name="names_settings">Avaa asetukset</string>
+    <string name="names_reminder">Muokkaus on edelleen sallittu. Voit kytkeä sen pois päältä asetuksissa.</string>
+    <string name="names_number">Numeroi nimet</string>
+    <string name="names_row">Rutiini %1$d</string>
+    <string name="names_show">Näytä askeleet</string>
+    <string name="names_hide">Piilota askeleet</string>
+    <string name="names_show_row">Näytä rutiinin %1$d askeleet</string>
+    <string name="names_hide_row">Piilota rutiinin %1$d askeleet</string>
+    <string name="names_rename">Vaihda rutiinin %1$d nimi</string>
+    <string name="names_field">Rutiinin %1$d uusi nimi</string>
+    <string name="names_cancel">Peruuta</string>
+    <string name="names_choose">Mikä rutiini säilyttää nimensä?</string>
+    <string name="names_both">Sinulla on kaksi rutiinia nimeltä %1$s.</string>
+    <string name="names_remaining_pair">Rutiineilla %2$s ja %3$s on sama nimi %1$s.</string>
+    <plurals name="names_same">
+        <item quantity="one">Yhden rutiinin nimi on %1$s.</item>
+        <item quantity="other">%2$d rutiinilla on sama nimi %1$s.</item>
+    </plurals>
+    <string name="names_choose_two">Valitse rutiini, jonka nimen haluat säilyttää. Sovellus lisää toisen rutiinin nimen loppuun numeron.</string>
+    <string name="names_before_save">Voit tarkistaa uuden nimen ennen tallentamista.</string>
+    <string name="names_choose_many">Valitse rutiini, jonka nimen haluat säilyttää. Voit tarkistaa muiden rutiinien uudet nimet ennen tallentamista.</string>
+    <string name="names_select">Valitse rutiini %1$d</string>
+    <string name="names_cancel_number">Peruuta numerointi</string>
+    <string name="names_shorten">Anna lyhyempi nimi numerointia varten</string>
+    <string name="names_base_help">Nimen ja numeron pitää mahtua 60 merkkiin. Kirjoita lyhyempi yhteinen alku numeroitaville nimille. Valitsemasi rutiinin nimi säilyy ennallaan.</string>
+    <string name="names_base">Nimi ennen numeroa</string>
+    <string name="names_review">Tarkista uudet nimet</string>
+    <string name="names_question">Lisätäänkö rutiinin %1$d nimeen numero?</string>
+    <string name="names_question_many">Numeroidaanko muiden rutiinien nimet?</string>
+    <string name="names_keeper">Rutiini %2$s säilyttää nimen %1$s.</string>
+    <string name="names_proposed">Rutiinin %2$s uudeksi nimeksi tulee %1$s.</string>
+    <plurals name="names_proposed_many">
+        <item quantity="one">Toinen rutiini saa uuden nimen.</item>
+        <item quantity="other">Muut %1$d rutiinia saavat uudet nimet.</item>
+    </plurals>
+    <string name="names_expand">Näytä kaikki uudet nimet (%1$d)</string>
+    <string name="names_collapse">Näytä vähemmän nimiä</string>
+    <plurals name="names_later">
+        <item quantity="one">Voit vaihtaa nimeä myöhemmin.</item>
+        <item quantity="other">Voit vaihtaa nimiä myöhemmin.</item>
+    </plurals>
+    <plurals name="names_confirm">
+        <item quantity="one">Tallenna uusi nimi</item>
+        <item quantity="other">Tallenna %1$d uutta nimeä</item>
+    </plurals>
+    <string name="names_unconfirmed">Tallennusta ei voitu varmistaa. Voit tarkistaa tallennuksen ja yrittää tarvittaessa uudelleen samoilla nimillä.</string>
+    <string name="names_retry">Tarkista ja yritä tarvittaessa uudelleen</string>
+    <string name="names_not_saved">Nimien tallentaminen ei onnistunut. Yritä uudelleen.</string>
+    <string name="names_complete">Rutiineilla on nyt eri nimet</string>
+    <string name="names_saved">Rutiinin %2$s uusi nimi on %1$s.</string>
+    <string name="names_unchanged">Rutiinin %2$s nimi on edelleen %1$s.</string>
+    <string name="names_use_two">Voit taas käyttää molempia rutiineja.</string>
+    <string name="names_use_three">Voit taas käyttää kaikkia kolmea rutiinia.</string>
+    <plurals name="names_use_many">
+        <item quantity="one">Voit taas käyttää rutiinia.</item>
+        <item quantity="other">Voit taas käyttää kaikkia %1$d rutiinia.</item>
+    </plurals>
+    <plurals name="name_excess">
+        <item quantity="one">Poista nimestä vielä yksi merkki.</item>
+        <item quantity="other">Poista nimestä vielä %1$d merkkiä.</item>
+    </plurals>
+    <plurals name="name_legacy">
+        <item quantity="one">Nimi ylittää 60 merkin rajan yhdellä merkillä. Voit pitää nimen tai lyhentää sitä.</item>
+        <item quantity="other">Nimi ylittää 60 merkin rajan %1$d merkillä. Voit pitää nimen tai lyhentää sitä.</item>
+    </plurals>
+</resources>

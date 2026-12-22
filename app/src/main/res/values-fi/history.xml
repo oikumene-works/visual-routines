@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="delete_routine_history_single">Tältä laitteelta poistuisi pysyvästi %1$s.</string>
+    <string name="delete_routine_history_unavailable">Suoritushistoriaa ei nyt voitu tarkistaa. Rutiinia ei ole poistettu.</string>
+    <string name="delete_routine_history_changed">Suoritushistoria on muuttunut. Tarkista tiedot ennen poistamista.</string>
+    <string name="delete_routine_history_interrupted">Rutiinin poistaminen keskeytyi. Jos rutiini poistui, myös sen suoritushistoria poistetaan. Jos rutiini säilyi, sen historiakin säilyy.</string>
+    <string name="delete_routine_history_recover">Viimeistele suoritushistorian päivitys</string>
+    <string name="history_title">Suoritushistoria</string>
+    <string name="history_saved_hint">Tallennettuja suorituksia</string>
+    <string name="history_saved">Tallennetut suoritukset (%1$d)</string>
+    <string name="history_empty">Ei tallennettuja suorituksia</string>
+    <string name="history_pending">Kirjaamista odottavat suoritukset (%1$d)</string>
+    <string name="history_on">Tässä rutiinissa tallennus on päällä.</string>
+    <string name="history_enabled">Tallennus on nyt päällä. Suorituksia säilytetään %1$s.</string>
+    <string name="history_enabled_unlimited">Tallennus on nyt päällä. Suorituksia säilytetään, kunnes poistat historian.</string>
+    <string name="history_off">Tässä rutiinissa tallennus on pois päältä.</string>
+    <string name="history_enable">Ota tallennus käyttöön</string>
+    <string name="history_pause">Kytke tallennus pois</string>
+    <string name="history_change">Vaihda säilytysaikaa</string>
+    <string name="history_period_question">Kuinka kauan tämän rutiinin suorituksia säilytetään?</string>
+    <string name="history_device_transfer">Kun vaihdat laitetta, Android voi siirtää suoritushistorian ja kirjaamista odottavat suoritukset uudelle laitteelle. Säilytysaika lasketaan edelleen alkuperäisestä suorituspäivästä.</string>
+    <string name="history_period">Rutiinin suoritusten säilytysaika · %1$s</string>
+    <plurals name="history_days">
+        <item quantity="one">%1$d päivä</item>
+        <item quantity="other">%1$d päivää</item>
+    </plurals>
+    <string name="history_year">1 vuosi (365 päivää)</string>
+    <string name="history_unlimited">Kunnes poistan historian</string>
+    <plurals name="history_changed">
+        <item quantity="one">Rutiinin suoritusten säilytysaika on nyt %1$d päivä.</item>
+        <item quantity="other">Rutiinin suoritusten säilytysaika on nyt %1$d päivää.</item>
+    </plurals>
+    <string name="history_changed_unlimited">Rutiinin suoritukset säilyvät nyt, kunnes poistat historian.</string>
+    <string name="history_cancel">Peruuta</string>
+    <string name="history_delete">Poista tämän rutiinin historia</string>
+    <string name="history_delete_question">Poistetaanko tämän rutiinin historia?</string>
+    <string name="history_delete_explanation">Tältä laitteelta poistuisi pysyvästi %1$s ja %2$s.</string>
+    <string name="history_keep">Säilytä historia</string>
+    <string name="history_confirm_delete">Poista historia</string>
+    <string name="history_deleted">Tämän rutiinin historia on poistettu.</string>
+    <plurals name="history_shorten_question">
+        <item quantity="one">Lyhennetäänkö tämän rutiinin säilytysaika %1$d päivän?</item>
+        <item quantity="other">Lyhennetäänkö tämän rutiinin säilytysaika %1$d päivään?</item>
+    </plurals>
+    <string name="history_shorten_explanation">Tältä laitteelta poistuisi pysyvästi rutiinin suorituksia.</string>
+    <string name="history_confirm_shorten">Lyhennä aikaa ja poista suorituksia</string>
+    <string name="history_delete_failed">Tämän rutiinin historian poisto ei onnistunut.</string>
+    <string name="history_enable_failed">Tallennusta ei voitu ottaa käyttöön. Tallennus on edelleen pois päältä.</string>
+    <string name="history_pause_failed">Tallennusta ei voitu kytkeä pois. Tallennus on edelleen päällä.</string>
+    <string name="history_change_failed">Säilytysajan vaihtaminen ei nyt onnistunut.</string>
+    <plurals name="history_preserved">
+        <item quantity="one">Rutiinin suoritusten säilytysaika on edelleen %1$d päivä. Suorituksia ei ole poistettu.</item>
+        <item quantity="other">Rutiinin suoritusten säilytysaika on edelleen %1$d päivää. Suorituksia ei ole poistettu.</item>
+    </plurals>
+    <string name="history_preserved_unlimited">Rutiinin suoritukset säilyvät edelleen, kunnes poistat historian. Suorituksia ei ole poistettu.</string>
+    <string name="history_retry_change">Yritä vaihtaa aika uudelleen</string>
+    <string name="history_retry_delete">Yritä poistaa uudelleen</string>
+    <string name="history_enable_unknown">Ei voitu varmistaa, otettiinko tallennus käyttöön.</string>
+    <string name="history_pause_unknown">Ei voitu varmistaa, kytkettiinkö tallennus pois.</string>
+    <string name="history_delete_unknown">Ei voitu varmistaa, poistettiinko tämän rutiinin historia.</string>
+    <plurals name="history_change_unknown">
+        <item quantity="one">Ei voitu varmistaa, vaihtuiko säilytysaika %1$d päivän.</item>
+        <item quantity="other">Ei voitu varmistaa, vaihtuiko säilytysaika %1$d päivään.</item>
+    </plurals>
+    <string name="history_unlimited_unknown">Ei voitu varmistaa, säilyvätkö suoritukset, kunnes poistat historian.</string>
+    <string name="history_check_change">Tarkista, vaihtuiko säilytysaika</string>
+    <string name="history_check_recording">Tarkista tallennuksen tila</string>
+    <string name="history_check_delete">Tarkista, poistettiinko historia</string>
+    <string name="history_return">Palaa suoritushistoriaan</string>
+    <string name="history_stale">Suoritushistoria on muuttunut. Tarkista tiedot ennen kuin yrität uudelleen.</string>
+    <string name="history_working">Suoritushistoriaa tarkistetaan…</string>
+    <plurals name="history_recorded_count">
+        <item quantity="one">%1$d kirjattu suoritus</item>
+        <item quantity="other">%1$d kirjattua suoritusta</item>
+    </plurals>
+    <plurals name="history_excluded_count">
+        <item quantity="one">%1$d historiaan tallennettu suoritus</item>
+        <item quantity="other">%1$d historiaan tallennettua suoritusta</item>
+    </plurals>
+    <plurals name="history_pending_count">
+        <item quantity="one">%1$d kirjaamista odottava suoritus</item>
+        <item quantity="other">%1$d kirjaamista odottavaa suoritusta</item>
+    </plurals>
+</resources>

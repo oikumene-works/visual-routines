@@ -30,15 +30,14 @@ private const val APPEARANCE_DIVIDER_WIDTH_FRACTION = 0.60f
 // The visible radio circle starts 2.dp inside its layout box (its center is at 12.dp).
 private val APPEARANCE_DIVIDER_START_OFFSET = 2.dp
 
-/** Keeps both independent choice groups in one content-sized, scrollable settings section. */
+/** Keeps the theme and dark-style choices in one content-sized group on the Appearance page. */
 @Composable
 internal fun AppearanceSettings(state: VisualRoutinesState) {
     val settings = state.homeSettings
-    val styleEnabled = settings.appearanceMode != AppearanceMode.Light
     OutlinedCard(modifier = Modifier.fillMaxWidth()) {
         Column(Modifier.padding(20.dp)) {
             Text(
-                stringResource(R.string.appearance_title),
+                stringResource(R.string.theme_title),
                 style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.semantics { heading() },
@@ -48,7 +47,8 @@ internal fun AppearanceSettings(state: VisualRoutinesState) {
                     stringResource(R.string.appearance_system),
                     selected = settings.appearanceMode == AppearanceMode.System,
                     onClick = { state.updateAppearanceMode(AppearanceMode.System) },
-                    supportingText = stringResource(R.string.appearance_system_description),
+                    // Some translations express the complete guidance in the option label.
+                    supportingText = stringResource(R.string.appearance_system_description).takeIf { it.isNotBlank() },
                     tag = "appearance-system",
                 )
                 AppearanceOption(
@@ -82,19 +82,17 @@ internal fun AppearanceSettings(state: VisualRoutinesState) {
                     stringResource(R.string.dark_theme_standard),
                     selected = settings.darkThemeStyle == DarkThemeStyle.Standard,
                     onClick = { state.updateDarkThemeStyle(DarkThemeStyle.Standard) },
-                    enabled = styleEnabled,
                     tag = "dark-style-standard",
                 )
                 AppearanceOption(
                     stringResource(R.string.dark_theme_black),
                     selected = settings.darkThemeStyle == DarkThemeStyle.Black,
                     onClick = { state.updateDarkThemeStyle(DarkThemeStyle.Black) },
-                    enabled = styleEnabled,
                     tag = "dark-style-black",
                 )
             }
             Text(
-                stringResource(if (styleEnabled) R.string.dark_theme_style_description else R.string.dark_theme_style_disabled),
+                stringResource(R.string.dark_theme_style_description),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(top = 8.dp),
@@ -104,31 +102,31 @@ internal fun AppearanceSettings(state: VisualRoutinesState) {
 }
 
 @Composable
-private fun AppearanceOption(
+internal fun AppearanceOption(
     label: String,
     selected: Boolean,
     onClick: () -> Unit,
     tag: String,
-    enabled: Boolean = true,
     supportingText: String? = null,
+    labelLanguage: String? = null,
 ) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .testTag(tag)
-            .selectable(selected = selected, enabled = enabled, role = Role.RadioButton, onClick = onClick)
+            .selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
             .sizeIn(minHeight = 48.dp)
             .padding(vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         // The whole row owns the action and selection announcement.
-        RadioButton(selected, onClick = null, enabled = enabled, modifier = Modifier.clearAndSetSemantics {})
+        RadioButton(selected, onClick = null, modifier = Modifier.clearAndSetSemantics {})
         Column(Modifier.weight(1f)) {
             Text(
-                label,
+                languageTaggedText(label, labelLanguage),
                 style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurface.copy(alpha = if (enabled) 1f else 0.38f),
+                color = MaterialTheme.colorScheme.onSurface,
             )
             supportingText?.let {
                 Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)

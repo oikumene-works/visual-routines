@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="delete_routine_history_single">This would permanently delete %1$s from this device.</string>
+    <string name="delete_routine_history_unavailable">Could not check completion history. The routine has not been deleted.</string>
+    <string name="delete_routine_history_changed">Completion history has changed. Check the details before deleting.</string>
+    <string name="delete_routine_history_interrupted">Routine deletion was interrupted. If the routine was deleted, its history will be deleted too. If the routine was kept, its history will also be kept.</string>
+    <string name="delete_routine_history_recover">Finish updating completion history</string>
+    <string name="history_title">Completion history</string>
+    <string name="history_saved_hint">Saved completions</string>
+    <string name="history_saved">Saved completions (%1$d)</string>
+    <string name="history_empty">No saved completions</string>
+    <string name="history_pending">Completions waiting to be recorded (%1$d)</string>
+    <string name="history_on">Recording is on for this routine.</string>
+    <string name="history_enabled">Recording is now on. Completions will be kept for %1$s.</string>
+    <string name="history_enabled_unlimited">Recording is now on. Completions will be kept until you delete the history.</string>
+    <string name="history_off">Recording is off for this routine.</string>
+    <string name="history_enable">Enable recording</string>
+    <string name="history_pause">Turn off recording</string>
+    <string name="history_change">Change retention period</string>
+    <string name="history_period_question">How long should this routine’s completions be kept?</string>
+    <string name="history_device_transfer">When you switch devices, Android may transfer your completion history and completions awaiting recording to the new device. The retention period still starts on the original completion date.</string>
+    <string name="history_period">Retention period for this routine · %1$s</string>
+    <plurals name="history_days">
+        <item quantity="one">%1$d day</item>
+        <item quantity="other">%1$d days</item>
+    </plurals>
+    <string name="history_year">1 year (365 days)</string>
+    <string name="history_unlimited">Until I delete the history</string>
+    <plurals name="history_changed">
+        <item quantity="one">This routine’s completions will now be kept for %1$d day.</item>
+        <item quantity="other">This routine’s completions will now be kept for %1$d days.</item>
+    </plurals>
+    <string name="history_changed_unlimited">This routine’s completions will now be kept until you delete the history.</string>
+    <string name="history_cancel">Cancel</string>
+    <string name="history_delete">Delete this routine’s history</string>
+    <string name="history_delete_question">Delete this routine’s history?</string>
+    <string name="history_delete_explanation">This would permanently delete %1$s and %2$s from this device.</string>
+    <string name="history_keep">Keep history</string>
+    <string name="history_confirm_delete">Delete history</string>
+    <string name="history_deleted">This routine’s history was deleted.</string>
+    <plurals name="history_shorten_question">
+        <item quantity="one">Shorten this routine’s retention period to %1$d day?</item>
+        <item quantity="other">Shorten this routine’s retention period to %1$d days?</item>
+    </plurals>
+    <string name="history_shorten_explanation">These completions would be permanently deleted from this device.</string>
+    <string name="history_confirm_shorten">Shorten period and delete completions</string>
+    <string name="history_delete_failed">Could not delete this routine’s history.</string>
+    <string name="history_enable_failed">Could not enable recording. Recording is still off.</string>
+    <string name="history_pause_failed">Could not turn off recording. Recording is still on.</string>
+    <string name="history_change_failed">Could not change the retention period.</string>
+    <plurals name="history_preserved">
+        <item quantity="one">This routine’s completions are still kept for %1$d day. No completions were deleted.</item>
+        <item quantity="other">This routine’s completions are still kept for %1$d days. No completions were deleted.</item>
+    </plurals>
+    <string name="history_preserved_unlimited">This routine’s completions are still kept until you delete the history. No completions were deleted.</string>
+    <string name="history_retry_change">Try changing the period again</string>
+    <string name="history_retry_delete">Try deleting again</string>
+    <string name="history_enable_unknown">Could not verify whether recording was enabled.</string>
+    <string name="history_pause_unknown">Could not verify whether recording was turned off.</string>
+    <string name="history_delete_unknown">Could not verify whether this routine’s history was deleted.</string>
+    <plurals name="history_change_unknown">
+        <item quantity="one">Could not verify whether the retention period changed to %1$d day.</item>
+        <item quantity="other">Could not verify whether the retention period changed to %1$d days.</item>
+    </plurals>
+    <string name="history_unlimited_unknown">Could not verify whether completions will be kept until you delete the history.</string>
+    <string name="history_check_change">Check whether the period changed</string>
+    <string name="history_check_recording">Check recording status</string>
+    <string name="history_check_delete">Check whether the history was deleted</string>
+    <string name="history_return">Return to completion history</string>
+    <string name="history_stale">The history has changed. Check the current details before trying again.</string>
+    <string name="history_working">Checking completion history…</string>
+    <plurals name="history_recorded_count">
+        <item quantity="one">%1$d recorded completion</item>
+        <item quantity="other">%1$d recorded completions</item>
+    </plurals>
+    <plurals name="history_excluded_count">
+        <item quantity="one">%1$d completion saved in history</item>
+        <item quantity="other">%1$d completions saved in history</item>
+    </plurals>
+    <plurals name="history_pending_count">
+        <item quantity="one">%1$d completion waiting to be recorded</item>
+        <item quantity="other">%1$d completions waiting to be recorded</item>
+    </plurals>
+</resources>

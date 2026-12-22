@@ -25,6 +25,7 @@ internal class RoutineEngine(
         val previousStepIndex = (currentStepIndex - 1).coerceAtLeast(0)
         session = session.copy(
             currentStepId = routine.steps[previousStepIndex].id,
+            awaitingRecordingChoice = false,
         )
         return session
     }
@@ -36,12 +37,14 @@ internal class RoutineEngine(
     private fun recordAndAdvance(status: StepStatus): AdvanceResult {
         val updatedStatuses = session.statuses + (session.currentStepId to status)
         if (currentStepIndex == routine.steps.lastIndex) {
+            session = session.copy(statuses = updatedStatuses)
             return AdvanceResult.Complete
         }
 
         session = session.copy(
             currentStepId = routine.steps[currentStepIndex + 1].id,
             statuses = updatedStatuses,
+            awaitingRecordingChoice = false,
         )
         return AdvanceResult.Active(session)
     }

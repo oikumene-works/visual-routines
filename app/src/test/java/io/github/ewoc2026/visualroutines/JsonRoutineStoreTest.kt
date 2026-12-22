@@ -24,16 +24,16 @@ class JsonRoutineStoreTest {
         assertEquals(CURRENT_ROUTINE_STORE_FORMAT_VERSION, document.formatVersion)
         assertTrue(document.routines.isEmpty())
         assertNull(store.loadOrNull())
-        assertTrue(JsonRoutineRepository(store).loadCatalog().userRoutineDocumentMissing)
+        assertTrue(JsonRoutineRepository(store, PublishedExampleCatalog.all).loadCatalog().userRoutineDocumentMissing)
     }
 
     @Test
     fun readableEmptyDocumentAndLegacyBackupRemainDistinctFromMissingData() {
         val file = Files.createTempDirectory("vr-routines").resolve("routines.json").toFile()
-        val emptyDocument = """{"formatVersion":3,"routines":[]}"""
+        val emptyDocument = """{"formatVersion":4,"routines":[]}"""
         file.writeText(emptyDocument)
         val store = JsonRoutineStore(file)
-        val repository = JsonRoutineRepository(store)
+        val repository = JsonRoutineRepository(store, PublishedExampleCatalog.all)
         assertNotNull(store.loadOrNull())
         assertFalse(repository.loadCatalog().userRoutineDocumentMissing)
         assertEquals(emptyDocument, file.readText())
@@ -44,7 +44,7 @@ class JsonRoutineStoreTest {
     }
 
     @Test
-    fun versionOneDocumentMigratesToVersionThreeWithoutChangingRoutineData() {
+    fun versionOneDocumentMigratesToCurrentVersionWithoutChangingRoutineData() {
         val directory = Files.createTempDirectory("vr-routines")
         val file = directory.resolve("routines.json").toFile()
         file.writeText(
@@ -116,15 +116,15 @@ class JsonRoutineStoreTest {
             ),
             document,
         )
-        assertTrue(file.readText().contains("\"formatVersion\": 3"))
+        assertTrue(file.readText().contains("\"formatVersion\": 4"))
         assertFalse(file.readText().contains("\"image\""))
         assertFalse(directory.resolve("routines.json.new").toFile().exists())
         assertFalse(directory.resolve("routines.json.bak").toFile().exists())
     }
 
     @Test
-    fun versionThreeLoadDoesNotRewriteTheCurrentDocument() {
-        val bytes = """{"formatVersion":3,"routines":[]}""".encodeToByteArray()
+    fun currentVersionLoadDoesNotRewriteTheCurrentDocument() {
+        val bytes = """{"formatVersion":4,"routines":[]}""".encodeToByteArray()
         val backend = RecordingAtomicDocumentBackend(bytes)
         val store = JsonRoutineStore(AtomicDocumentIo(backend), "recording routine store")
 
@@ -261,7 +261,7 @@ class JsonRoutineStoreTest {
     }
 
     @Test
-    fun unknownVersionThreeFieldIsRejectedWithoutRepositoryMutation() {
+    fun unknownVersionTwoFieldIsRejectedWithoutRepositoryMutation() {
         val original = """
             {
               "formatVersion": 2,
@@ -283,6 +283,7 @@ class JsonRoutineStoreTest {
         val backend = RecordingAtomicDocumentBackend(original)
         val repository = JsonRoutineRepository(
             JsonRoutineStore(AtomicDocumentIo(backend), "recording routine store"),
+            bundledRoutines = PublishedExampleCatalog.all,
         )
 
         assertThrows(RoutineStoreException::class.java) {
@@ -357,12 +358,12 @@ class JsonRoutineStoreTest {
         store.update { document }
 
         assertEquals(document, store.load())
-        assertTrue(file.readText().contains("\"formatVersion\": 3"))
+        assertTrue(file.readText().contains("\"formatVersion\": 4"))
         assertTrue(file.readText().contains("\"title\": \"Change bed linen\""))
     }
 
     @Test
-    fun versionThreeImageVariantsRoundTrip() {
+    fun currentVersionImageVariantsRoundTrip() {
         val file = Files.createTempDirectory("vr-routines").resolve("routines.json").toFile()
         val store = JsonRoutineStore(file)
         val document = StoredRoutineDocument(
@@ -465,7 +466,7 @@ class JsonRoutineStoreTest {
             """.trimIndent(),
         )
 
-        val catalog = JsonRoutineRepository(JsonRoutineStore(file)).loadCatalog()
+        val catalog = JsonRoutineRepository(JsonRoutineStore(file), PublishedExampleCatalog.all).loadCatalog()
         val image = catalog.routines.first().steps.single().image
 
         assertEquals("future-bundled-image", image?.assetId)
@@ -570,7 +571,7 @@ class JsonRoutineStoreTest {
             )
         }
 
-        val catalog = JsonRoutineRepository(JsonRoutineStore(file)).loadCatalog()
+        val catalog = JsonRoutineRepository(JsonRoutineStore(file), PublishedExampleCatalog.all).loadCatalog()
 
         assertEquals("11111111-1111-4111-8111-111111111111", catalog.routines.first().id)
         assertEquals("Change bed linen", catalog.routines.first().name)
@@ -583,7 +584,7 @@ class JsonRoutineStoreTest {
     fun repositoryCreatesUserRoutineBeforeBundledExamples() {
         val file = Files.createTempDirectory("vr-routines").resolve("routines.json").toFile()
         val store = JsonRoutineStore(file)
-        val repository = JsonRoutineRepository(store)
+        val repository = JsonRoutineRepository(store, PublishedExampleCatalog.all)
 
         val catalog = repository.createRoutine(
             routineId = "11111111-1111-4111-8111-111111111111",
@@ -614,12 +615,12 @@ class JsonRoutineStoreTest {
 
     @Test
     fun repositoryReconcilesAppliedCreateAfterVerificationReadFailure() {
-        val original = """{"formatVersion":3,"routines":[]}""".encodeToByteArray()
+        val original = """{"formatVersion":4,"routines":[]}""".encodeToByteArray()
         val backend = RecordingAtomicDocumentBackend(original).apply {
             readFailuresAfterCommit = 1
         }
         val store = JsonRoutineStore(AtomicDocumentIo(backend), "recording routine store")
-        val repository = JsonRoutineRepository(store)
+        val repository = JsonRoutineRepository(store, PublishedExampleCatalog.all)
 
         val catalog = repository.createRoutine(
             routineId = "11111111-1111-4111-8111-111111111111",
@@ -641,10 +642,11 @@ class JsonRoutineStoreTest {
 
     @Test
     fun repeatedCreateRequestIsIdempotentAndDoesNotRewriteCurrentDocument() {
-        val original = """{"formatVersion":3,"routines":[]}""".encodeToByteArray()
+        val original = """{"formatVersion":4,"routines":[]}""".encodeToByteArray()
         val backend = RecordingAtomicDocumentBackend(original)
         val repository = JsonRoutineRepository(
             JsonRoutineStore(AtomicDocumentIo(backend), "recording routine store"),
+            bundledRoutines = PublishedExampleCatalog.all,
         )
 
         repeat(2) {
@@ -665,7 +667,7 @@ class JsonRoutineStoreTest {
             AtomicDocumentIo(RecordingAtomicDocumentBackend()),
             "recording routine store",
         )
-        val repository = JsonRoutineRepository(store)
+        val repository = JsonRoutineRepository(store, PublishedExampleCatalog.all)
         val routineId = "11111111-1111-4111-8111-111111111111"
 
         repository.createRoutine(
@@ -688,7 +690,7 @@ class JsonRoutineStoreTest {
     fun repositoryReconcilesAppliedDeleteAfterVerificationReadFailure() {
         val backend = RecordingAtomicDocumentBackend()
         val store = JsonRoutineStore(AtomicDocumentIo(backend), "recording routine store")
-        val repository = JsonRoutineRepository(store)
+        val repository = JsonRoutineRepository(store, PublishedExampleCatalog.all)
         val routineId = "11111111-1111-4111-8111-111111111111"
         repository.createRoutine(
             routineId = routineId,
@@ -708,7 +710,7 @@ class JsonRoutineStoreTest {
     fun repositoryUpdatesExistingUserRoutineInPlace() {
         val file = Files.createTempDirectory("vr-routines").resolve("routines.json").toFile()
         val store = JsonRoutineStore(file)
-        val repository = JsonRoutineRepository(store)
+        val repository = JsonRoutineRepository(store, PublishedExampleCatalog.all)
         val created = repository.createRoutine(
             routineId = "11111111-1111-4111-8111-111111111111",
             title = "Change bed linen",
@@ -747,7 +749,7 @@ class JsonRoutineStoreTest {
     fun repositoryCreateReplaceAndRemovePreserveImageDataAndStepIdentity() {
         val file = Files.createTempDirectory("vr-routines").resolve("routines.json").toFile()
         val store = JsonRoutineStore(file)
-        val repository = JsonRoutineRepository(store)
+        val repository = JsonRoutineRepository(store, PublishedExampleCatalog.all)
         val initialImage = RoutineStepImage(
             source = RoutineImageSource.BUNDLED,
             assetId = "  bed-linen-remove-sheet  ",
@@ -833,7 +835,7 @@ class JsonRoutineStoreTest {
     fun repositoryUpdateRemovesExistingStepNote() {
         val file = Files.createTempDirectory("vr-routines").resolve("routines.json").toFile()
         val store = JsonRoutineStore(file)
-        val repository = JsonRoutineRepository(store)
+        val repository = JsonRoutineRepository(store, PublishedExampleCatalog.all)
         val created = repository.createRoutine(
             routineId = "11111111-1111-4111-8111-111111111111",
             title = "Change bed linen",
@@ -866,7 +868,7 @@ class JsonRoutineStoreTest {
     fun repositoryDeletesExistingUserRoutine() {
         val file = Files.createTempDirectory("vr-routines").resolve("routines.json").toFile()
         val store = JsonRoutineStore(file)
-        val repository = JsonRoutineRepository(store)
+        val repository = JsonRoutineRepository(store, PublishedExampleCatalog.all)
         val created = repository.createRoutine(
             routineId = "11111111-1111-4111-8111-111111111111",
             title = "Change bed linen",
@@ -884,7 +886,7 @@ class JsonRoutineStoreTest {
     @Test
     fun repositoryPersistsUserRoutineOrder() {
         val file = Files.createTempDirectory("vr-routines").resolve("routines.json").toFile()
-        val repository = JsonRoutineRepository(JsonRoutineStore(file))
+        val repository = JsonRoutineRepository(JsonRoutineStore(file), PublishedExampleCatalog.all)
         val first = repository.createRoutine(
             routineId = "11111111-1111-4111-8111-111111111111",
             title = "First routine",
@@ -913,9 +915,9 @@ class JsonRoutineStoreTest {
         val file = Files.createTempDirectory("vr-routines").resolve("routines.json").toFile()
         file.writeText("""{"formatVersion":99,"routines":[]}""")
 
-        val catalog = JsonRoutineRepository(JsonRoutineStore(file)).loadCatalog()
+        val catalog = JsonRoutineRepository(JsonRoutineStore(file), PublishedExampleCatalog.all).loadCatalog()
 
-        assertEquals(BundledRoutines.all, catalog.routines)
+        assertEquals(PublishedExampleCatalog.all, catalog.routines)
         assertNotNull(catalog.userRoutineLoadError)
     }
 
@@ -924,7 +926,7 @@ class JsonRoutineStoreTest {
         val file = Files.createTempDirectory("vr-routines").resolve("routines.json").toFile()
         val unsupportedDocument = """{"formatVersion":99,"routines":[]}"""
         file.writeText(unsupportedDocument)
-        val repository = JsonRoutineRepository(JsonRoutineStore(file))
+        val repository = JsonRoutineRepository(JsonRoutineStore(file), PublishedExampleCatalog.all)
 
         assertThrows(RoutineStoreException::class.java) {
             repository.createRoutine(
@@ -945,7 +947,8 @@ private fun String.isUuidLikeForTest(): Boolean {
     ).matches(this)
 }
 
-private class RecordingAtomicDocumentBackend(
+/** In-memory document and failure controls shared by storage and routine ordering tests. */
+internal class RecordingAtomicDocumentBackend(
     initialBytes: ByteArray? = null,
 ) : AtomicDocumentBackend {
     private var bytes: ByteArray? = initialBytes?.copyOf()
@@ -1001,4 +1004,14 @@ private class RecordingAtomicDocumentBackend(
     }
 
     fun committedBytes(): ByteArray? = bytes?.copyOf()
+}
+
+/** Prepare an existing catalog, including duplicates and long titles allowed before the new checks. */
+internal fun JsonRoutineStore.seedLegacyRoutine(id: String, title: String, steps: List<RoutineStepContent>) {
+    val routine = storedRoutine(id, title, steps, RoutineReadingLanguage.TalkBackDefault)
+    update { it.copy(routines = it.routines + routine) }
+}
+
+internal fun VisualRoutinesApplication.seedLegacyRoutine(id: String, title: String, steps: List<RoutineStepContent>) {
+    JsonRoutineStore(JsonRoutineStore.appPrivateFile(filesDir)).seedLegacyRoutine(id, title, steps)
 }

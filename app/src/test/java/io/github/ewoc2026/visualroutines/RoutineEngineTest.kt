@@ -65,6 +65,7 @@ class RoutineEngineTest {
         val result = engine.skip()
 
         assertEquals(AdvanceResult.Complete, result)
+        assertEquals(StepStatus.SKIPPED, engine.session.statuses[routine.steps.last().id])
         assertEquals(routine.steps.last().id, engine.session.currentStepId)
     }
 }

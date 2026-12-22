@@ -7,13 +7,20 @@ import org.junit.Test
 
 class BundledImageLibraryTest {
     @Test
-    fun libraryContainsFourUniqueStableAssets() {
+    fun libraryContainsTheReviewedBedLinenAndEverydayAssets() {
         assertEquals(
             listOf(
                 "bed-linen-remove-sheet",
                 "bed-linen-remove-duvet-cover",
                 "bed-linen-insert-duvet-cover",
                 "bed-linen-finish-with-bedspread",
+                "everyday-payment-card",
+                "everyday-keys",
+                "everyday-phone",
+                "everyday-water-bottle",
+                "everyday-toothbrush",
+                "everyday-wallet",
+                "everyday-handbag",
             ),
             BundledImageLibrary.all.map(BundledImageAsset::assetId),
         )

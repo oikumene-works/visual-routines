@@ -22,8 +22,8 @@ import org.robolectric.annotation.GraphicsMode
 class MissingCatalogRecoveryTest {
     @get:Rule val compose = createComposeRule()
     private val application get() = ApplicationProvider.getApplicationContext<VisualRoutinesApplication>()
-    private fun freshState() = VisualRoutinesState(
-        SharedPreferencesSessionStore(application), application.routineRepository,
+    private fun freshState() = testState(
+        application, application.routineRepository,
     )
 
     private fun checkStartup(missing: Boolean) {

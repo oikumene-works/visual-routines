@@ -12,14 +12,18 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertTextEquals
+import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasContentDescriptionExactly
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.ComposeContentTestRule
 import androidx.compose.ui.test.junit4.accessibility.enableAccessibilityChecks
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.tryPerformAccessibilityChecks
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -41,7 +45,7 @@ class ImageEditorAccessibilityTest {
 
     @Before
     fun setContent() {
-        val state = VisualRoutinesState(EmptySessionStore)
+        val state = accessibilityState(resourceExampleRepository())
         state.openCreateRoutine(
             CreateRoutineDraft(
                 title = "Change bed linen",
@@ -81,15 +85,15 @@ class ImageEditorAccessibilityTest {
         stepTwoDescriptionAction.performScrollTo().assertIsDisplayed()
         val writeDescriptionNode = composeTestRule.waitForClickableAccessibilityNode(
             uiAutomation = uiAutomation,
-            label = "Write a description for this step",
+            label = "Write my own image description",
         )
         assertTrue(
-            "Could not activate Write a description for this step",
+            "Could not activate Write my own image description",
             writeDescriptionNode.performAction(AccessibilityNodeInfo.ACTION_CLICK),
         )
-        composeTestRule
-            .onNode(hasContentDescriptionExactly("Added a step-specific image description for step 2."))
-            .assertIsDisplayed()
+        composeTestRule.onNodeWithText("You can now write your own description for the image in step 2.")
+            .assertIsDisplayed().assertIsFocused()
+        stepTwoDescriptionAction.performScrollTo()
         composeTestRule.waitUntil("The description action changes to Use bundled description", 5_000) {
             uiAutomation.clickableNodes("Use bundled description").isNotEmpty()
         }
@@ -107,10 +111,10 @@ class ImageEditorAccessibilityTest {
             .onNode(hasContentDescriptionExactly("Removed the step-specific image description from step 2."))
             .assertIsDisplayed()
         composeTestRule.waitUntil(
-            "The description action changes to Write a description for this step",
+            "The description action changes to Write my own image description",
             5_000,
         ) {
-            uiAutomation.clickableNodes("Write a description for this step").isNotEmpty()
+            uiAutomation.clickableNodes("Write my own image description").isNotEmpty()
         }
         stepTwoDescriptionAction.assertIsDisplayed()
 
@@ -153,6 +157,33 @@ class ImageEditorAccessibilityTest {
 
     @Test
     @TargetApi(Build.VERSION_CODES.N)
+    fun restoringAfterMoveReturnsTalkBackToTheMovedStepsImageAction() {
+        val automation = InstrumentationRegistry.getInstrumentation().talkBackUiAutomation()
+        composeTestRule.onNodeWithTag("step-2-image-action").performScrollTo()
+        val remove = composeTestRule.waitForClickableAccessibilityNode(automation, "Remove image")
+        assertTrue(remove.performAction(AccessibilityNodeInfo.ACTION_CLICK))
+        composeTestRule.onNode(
+            hasContentDescriptionExactly("Move step 2 up") and hasAnyAncestor(hasTestTag("step-2-order-actions")),
+        ).performScrollTo().performClick()
+        composeTestRule.onNodeWithText("Restore image").performScrollTo().assertIsDisplayed()
+        val restore = composeTestRule.waitForClickableAccessibilityNode(automation, "Restore image")
+        restore.performAction(AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS)
+        composeTestRule.waitUntil("TalkBack reaches Restore image", 5_000) {
+            automation.accessibilityFocus()?.accessibilityLabel() == "Restore image"
+        }
+        assertTrue(restore.performAction(AccessibilityNodeInfo.ACTION_CLICK))
+        composeTestRule.onNode(hasContentDescriptionExactly("Restored the image to step 1.")).assertIsDisplayed()
+        composeTestRule.onNodeWithTag("step-1-image-action").assertIsDisplayed()
+        val target = composeTestRule.waitForClickableAccessibilityNode(automation, "Remove image")
+        composeTestRule.waitUntil("TalkBack returns to the restored image action", 5_000) {
+            automation.accessibilityFocus()?.let { focus ->
+                focus.accessibilityLabel() == "Remove image" && focus.screenBounds() == target.screenBounds()
+            } == true
+        }
+    }
+
+    @Test
+    @TargetApi(Build.VERSION_CODES.N)
     fun talkBackEditorTraceRetainsAccessibilityFocusAcrossDisappearingControls() {
         val instrumentation = InstrumentationRegistry.getInstrumentation()
         val uiAutomation = instrumentation.talkBackUiAutomation()
@@ -179,10 +210,10 @@ class ImageEditorAccessibilityTest {
             transitionSummaries += assertTalkBackTransition(
                 uiAutomation = uiAutomation,
                 actionTag = "step-2-description-action",
-                initialLabel = "Write a description for this step",
+                initialLabel = "Write my own image description",
                 finalLabel = "Use bundled description",
-                feedback = "Added a step-specific image description for step 2.",
-                requireSameActionSlot = true,
+                feedback = "You can now write your own description for the image in step 2.",
+                opensInput = true,
                 hasComposeText = false,
             )
             transitionSummaries += assertTalkBackTransition(
@@ -191,7 +222,6 @@ class ImageEditorAccessibilityTest {
                 initialLabel = "Remove image",
                 finalLabel = "Add image",
                 feedback = "Removed the image from step 2.",
-                requireSameActionSlot = false,
                 hasComposeText = false,
             )
             traceCompleted = true
@@ -227,10 +257,10 @@ class ImageEditorAccessibilityTest {
             "description" -> assertTalkBackTransition(
                 uiAutomation = uiAutomation,
                 actionTag = "step-2-description-action",
-                initialLabel = "Write a description for this step",
+                initialLabel = "Write my own image description",
                 finalLabel = "Use bundled description",
-                feedback = "Added a step-specific image description for step 2.",
-                requireSameActionSlot = true,
+                feedback = "You can now write your own description for the image in step 2.",
+                opensInput = true,
                 hasComposeText = false,
                 pauseBeforeActivationMillis = 4_000,
                 pauseAfterTransitionMillis = 7_000,
@@ -241,7 +271,6 @@ class ImageEditorAccessibilityTest {
                 initialLabel = "Remove image",
                 finalLabel = "Add image",
                 feedback = "Removed the image from step 2.",
-                requireSameActionSlot = false,
                 hasComposeText = false,
                 pauseBeforeActivationMillis = 4_000,
                 pauseAfterTransitionMillis = 7_000,
@@ -262,7 +291,7 @@ class ImageEditorAccessibilityTest {
         initialLabel: String,
         finalLabel: String,
         feedback: String,
-        requireSameActionSlot: Boolean,
+        opensInput: Boolean = false,
         hasComposeText: Boolean = true,
         pauseBeforeActivationMillis: Long = 0,
         pauseAfterTransitionMillis: Long = 0,
@@ -275,7 +304,6 @@ class ImageEditorAccessibilityTest {
         composeTestRule.waitForIdle()
 
         lateinit var initialNode: AccessibilityNodeInfo
-        lateinit var initialBounds: Rect
         var initialFocusSettled = false
         for (attempt in 1..3) {
             val candidate = composeTestRule.waitForClickableAccessibilityNode(
@@ -302,7 +330,6 @@ class ImageEditorAccessibilityTest {
             }.isSuccess
             if (focusSettled) {
                 initialNode = candidate
-                initialBounds = candidateBounds
                 initialFocusSettled = true
                 break
             }
@@ -315,6 +342,14 @@ class ImageEditorAccessibilityTest {
             "Could not activate accessibility-focused $initialLabel",
             initialNode.performAction(AccessibilityNodeInfo.AccessibilityAction.ACTION_CLICK.id),
         )
+        if (opensInput) {
+            composeTestRule.onNodeWithText(feedback).assertIsDisplayed().assertIsFocused()
+            composeTestRule.waitUntil("The new description accepts both input and TalkBack focus", 5_000) {
+                uiAutomation.accessibilityFocus()?.let { it.isEditable && it.isFocused && !it.isContentInvalid } == true
+            }
+            if (pauseAfterTransitionMillis > 0) Thread.sleep(pauseAfterTransitionMillis)
+            return "$initialLabel -> $feedback, focused editable field"
+        }
         composeTestRule.waitUntil("The action changes to $finalLabel", 5_000) {
             if (hasComposeText) {
                 action.fetchSemanticsNode().config[SemanticsProperties.Text]
@@ -325,9 +360,7 @@ class ImageEditorAccessibilityTest {
         }
         composeTestRule.waitUntil("Accessibility focus remains on $finalLabel", 5_000) {
             uiAutomation.accessibilityFocus()?.let { focus ->
-                val slotMatches = !requireSameActionSlot ||
-                    focus.screenBounds().isSameActionSlotAs(initialBounds)
-                slotMatches && focus.accessibilityLabel() == finalLabel
+                focus.accessibilityLabel() == finalLabel
             } == true
         }
 
@@ -339,12 +372,6 @@ class ImageEditorAccessibilityTest {
 
         val finalFocus = requireNotNull(uiAutomation.accessibilityFocus())
         val finalBounds = finalFocus.screenBounds()
-        if (requireSameActionSlot) {
-            assertTrue(
-                "Accessibility focus moved to a different action slot",
-                finalBounds.isSameActionSlotAs(initialBounds),
-            )
-        }
         if (pauseAfterTransitionMillis > 0) {
             Thread.sleep(pauseAfterTransitionMillis)
         }
@@ -363,14 +390,6 @@ class ImageEditorAccessibilityTest {
         )
         return getUiAutomation(UiAutomation.FLAG_DONT_SUPPRESS_ACCESSIBILITY_SERVICES)
     }
-}
-
-private object EmptySessionStore : SessionStore {
-    override fun load(routines: List<Routine>): ActiveSession? = null
-
-    override fun save(session: ActiveSession) = Unit
-
-    override fun clear() = Unit
 }
 
 private fun ComposeContentTestRule.waitForClickableAccessibilityNode(
@@ -417,10 +436,6 @@ private fun AccessibilityNodeInfo.accessibilityLabel(): String? {
 
 private fun AccessibilityNodeInfo.screenBounds(): Rect {
     return Rect().also(::getBoundsInScreen)
-}
-
-private fun Rect.isSameActionSlotAs(other: Rect): Boolean {
-    return left == other.left && top == other.top && bottom == other.bottom
 }
 
 private fun AccessibilityNodeInfo.allDescendants(): List<AccessibilityNodeInfo> {

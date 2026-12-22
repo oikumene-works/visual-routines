@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="example_content_language">fi</string>
+
+    <string name="example_bed_linen_name">Liinavaatteiden vaihto</string>
+    <string name="example_bed_linen_remove_bedspread">Ota päiväpeite pois sängyltä.</string>
+    <string name="example_bed_linen_remove_duvet">Ota peitto pois pussilakanasta.</string>
+    <string name="example_bed_linen_remove_pillow">Ota tyyny pois tyynyliinasta.</string>
+    <string name="example_bed_linen_remove_sheet">Irrota lakana patjasta.</string>
+    <string name="example_bed_linen_remove_sheet_description">Kaksi kättä vetää vanhaa harmaata muotoon ommeltua lakanaa irti patjan kulmasta.</string>
+    <string name="example_bed_linen_collect_laundry">Laita käytetyt liinavaatteet pyykkikoriin.</string>
+    <string name="example_bed_linen_fit_sheet">Levitä puhdas lakana patjan päälle.</string>
+    <string name="example_bed_linen_insert_pillow">Pujota tyyny puhtaaseen tyynyliinaan.</string>
+    <string name="example_bed_linen_insert_duvet">Pujota peitto puhtaaseen pussilakanaan.</string>
+    <string name="example_bed_linen_finish">Levitä päiväpeite sängylle.</string>
+
+    <string name="example_exercise_name">Harjoitukseen valmistautuminen</string>
+    <string name="example_exercise_change_clothes">Vaihda liikuntavaatteet päälle.</string>
+    <string name="example_exercise_fill_bottle">Täytä juomapullo.</string>
+    <string name="example_exercise_place_towel_and_fan">Laita pyyhe ja tuuletin paikoilleen.</string>
+    <string name="example_exercise_put_on_heart_rate_strap">Kiinnitä sykevyö.</string>
+    <string name="example_exercise_turn_on_equipment">Käynnistä kuntoilulaite.</string>
+    <string name="example_exercise_open_workout_app">Avaa liikuntasovellus.</string>
+    <string name="example_exercise_check_connections">Tarkista laitteiden yhteydet.</string>
+    <string name="example_exercise_start_workout">Aloita harjoitus.</string>
+
+    <string name="example_room_name">Huoneen siivous</string>
+    <string name="example_room_put_items_back">Vie tavarat omille paikoilleen.</string>
+    <string name="example_room_clear_floor">Raivaa lattia imurointia varten.</string>
+    <string name="example_room_get_cloth_and_cleaner">Hae siivousliina ja puhdistusaine.</string>
+    <string name="example_room_wipe_surfaces">Pyyhi pinnat.</string>
+    <string name="example_room_put_cloth_and_cleaner_away">Vie siivousliina ja puhdistusaine paikoilleen.</string>
+    <string name="example_room_get_vacuum_cleaner">Hae pölynimuri.</string>
+    <string name="example_room_vacuum_floor">Imuroi lattia.</string>
+    <string name="example_room_put_vacuum_cleaner_away">Vie pölynimuri paikalleen.</string>
+
+    <string name="example_salad_name">Kikhernesalaatti</string>
+    <string name="example_salad_place_bowl">Laita kulho keittiötasolle.</string>
+    <string name="example_salad_get_chickpeas">Hae kikhernepakkaus.</string>
+    <string name="example_salad_open_chickpeas">Avaa kikhernepakkaus.</string>
+    <string name="example_salad_rinse_chickpeas">Valuta ja huuhtele kikherneet.</string>
+    <string name="example_salad_add_chickpeas">Kaada kikherneet kulhoon.</string>
+    <string name="example_salad_add_salad">Lisää kulhoon valmista salaattia.</string>
+    <string name="example_salad_add_dressing">Lisää kulhoon salaattikastiketta.</string>
+    <string name="example_salad_mix">Sekoita salaatti.</string>
+    <string name="example_salad_put_ingredients_away">Laita loput ainekset takaisin paikoilleen.</string>
+    <string name="example_salad_eat">Syö salaatti.</string>
+</resources>

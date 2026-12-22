@@ -7,13 +7,19 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class VisualRoutinesStateTest {
-    private val firstRoutine = BundledRoutines.all.first()
-    private val secondRoutine = BundledRoutines.all.last()
+    private fun newState(
+        sessionStore: RunStorage,
+        routineRepository: RoutineRepository = BundledRoutineRepository(PublishedExampleCatalog.all),
+        settingsStore: SettingsStore = InMemorySettingsStore(),
+    ) = testState(sessionStore, routineRepository, settingsStore)
+
+    private val firstRoutine = PublishedExampleCatalog.all.first()
+    private val secondRoutine = PublishedExampleCatalog.all.last()
 
     @Test
     fun pauseAndContinueReturnToTheSameStep() {
         val store = FakeSessionStore()
-        val state = VisualRoutinesState(store)
+        val state = newState(store)
         state.startRoutine(firstRoutine.id)
         state.done()
 
@@ -27,48 +33,57 @@ class VisualRoutinesStateTest {
     }
 
     @Test
-    fun startingAnotherRoutineRequiresReplacementConfirmation() {
-        val state = VisualRoutinesState(FakeSessionStore())
+    fun startingAnotherRoutineKeepsBothCursors() {
+        val state = newState(FakeSessionStore())
         state.startRoutine(firstRoutine.id)
-
+        state.done()
+        val first = state.currentRun
+        state.confirmPause()
         state.startRoutine(secondRoutine.id)
-
-        assertEquals(AppDialog.Replace(secondRoutine.id), state.dialog)
-        assertEquals(firstRoutine.id, state.activeSession?.routineId)
+        assertNull(state.dialog)
+        assertEquals(first, state.progress.runs[firstRoutine.id])
+        assertEquals(secondRoutine.id, state.currentRun?.routineId)
+        assertEquals(2, state.unfinishedRuns.size)
     }
 
     @Test
-    fun keepingCurrentRoutineFromReplacementReturnsHome() {
-        val state = VisualRoutinesState(FakeSessionStore())
+    fun aStaleStartRequestRevealsTheSavedRunWithoutRepeatingPauseFocus() {
+        val state = newState(FakeSessionStore())
         state.startRoutine(firstRoutine.id)
-        state.startRoutine(secondRoutine.id)
-
-        state.keepCurrentRoutine()
-
+        state.done()
+        val run = state.currentRun
+        state.confirmPause()
+        val pause = requireNotNull(state.homeReveal)
+        assertEquals(firstRoutine.id, pause.routineId)
+        assertEquals(requireNotNull(run).id, pause.pausedRunId)
+        state.startRoutine(firstRoutine.id)
+        state.revealed(pause)
         assertEquals(AppScreen.Home, state.screen)
         assertNull(state.dialog)
-        assertEquals(firstRoutine.id, state.activeSession?.routineId)
+        assertEquals(run, state.unfinishedRuns.single())
+        assertEquals(firstRoutine.id, state.homeReveal?.routineId)
+        assertNull(state.homeReveal?.pausedRunId)
     }
 
     @Test
-    fun startingActiveRoutineRequestsResetConfirmation() {
-        val state = VisualRoutinesState(FakeSessionStore())
+    fun duplicateStartWhileRunningDoesNotResetProgress() {
+        val state = newState(FakeSessionStore())
         state.startRoutine(firstRoutine.id)
-
+        state.skip()
+        val run = state.currentRun
         state.startRoutine(firstRoutine.id)
-
-        assertEquals(AppDialog.Reset, state.dialog)
-        assertEquals(firstRoutine.id, state.activeSession?.routineId)
+        assertNull(state.dialog)
+        assertEquals(run, state.currentRun)
     }
 
     @Test
     fun requestingResetShowsResetConfirmation() {
-        val state = VisualRoutinesState(FakeSessionStore())
+        val state = newState(FakeSessionStore())
         state.openHomeWithPausedSession(firstRoutine.id, stepNumber = 3)
 
-        state.requestReset()
+        state.requestReset(state.unfinishedRuns.single())
 
-        assertEquals(AppDialog.Reset, state.dialog)
+        assertEquals(AppDialog.Reset(state.unfinishedRuns.single()), state.dialog)
         assertEquals(firstRoutine.id, state.activeSession?.routineId)
         assertEquals(firstRoutine.steps[2].id, state.activeSession?.currentStepId)
     }
@@ -76,11 +91,11 @@ class VisualRoutinesStateTest {
     @Test
     fun confirmingResetClearsPersistedSessionAndReturnsHome() {
         val store = FakeSessionStore()
-        val state = VisualRoutinesState(store)
+        val state = newState(store)
         state.openHomeWithPausedSession(firstRoutine.id, stepNumber = 3)
-        state.requestReset()
+        state.requestReset(state.unfinishedRuns.single())
 
-        state.confirmReset()
+        state.confirmReset(state.dialog as AppDialog.Reset)
 
         assertEquals(AppScreen.Home, state.screen)
         assertNull(state.dialog)
@@ -92,9 +107,9 @@ class VisualRoutinesStateTest {
     @Test
     fun dismissingResetKeepsProgressOnHome() {
         val store = FakeSessionStore()
-        val state = VisualRoutinesState(store)
+        val state = newState(store)
         state.openHomeWithPausedSession(firstRoutine.id, stepNumber = 3)
-        state.requestReset()
+        state.requestReset(state.unfinishedRuns.single())
 
         state.dismissDialog()
 
@@ -113,8 +128,9 @@ class VisualRoutinesStateTest {
                 currentStepId = secondRoutine.steps.last().id,
             ),
         )
-        val state = VisualRoutinesState(store)
+        val state = newState(store)
 
+        state.continueRoutine()
         state.skip()
 
         assertNull(state.activeSession)
@@ -126,7 +142,7 @@ class VisualRoutinesStateTest {
     @Test
     fun validationRunnerTargetStoresPlausiblePriorProgress() {
         val store = FakeSessionStore()
-        val state = VisualRoutinesState(store)
+        val state = newState(store)
 
         val opened = state.openRunnerAt(firstRoutine.id, stepNumber = 3)
 
@@ -151,7 +167,7 @@ class VisualRoutinesStateTest {
             statuses = mapOf(firstRoutine.steps[0].id to StepStatus.DONE),
         )
         val store = FakeSessionStore(saved = persistedSession)
-        val state = VisualRoutinesState(store)
+        val state = newState(store)
 
         val resumed = state.resumeValidationRunner()
 
@@ -163,7 +179,7 @@ class VisualRoutinesStateTest {
 
     @Test
     fun validationPausedHomeTargetShowsActiveSessionOnHome() {
-        val state = VisualRoutinesState(FakeSessionStore())
+        val state = newState(FakeSessionStore())
 
         val opened = state.openHomeWithPausedSession(secondRoutine.id, stepNumber = 2)
 
@@ -174,26 +190,20 @@ class VisualRoutinesStateTest {
     }
 
     @Test
-    fun validationReplaceDialogTargetShowsPausedSessionAndReplacementDialog() {
-        val state = VisualRoutinesState(FakeSessionStore())
-
-        val opened = state.openReplaceDialog(
-            pausedRoutineId = firstRoutine.id,
-            stepNumber = 3,
-            replacementRoutineId = secondRoutine.id,
-        )
-
-        assertTrue(opened)
+    fun validationStartPreservesAnotherRun() {
+        val state = newState(FakeSessionStore())
+        assertTrue(state.openHomeWithPausedSession(firstRoutine.id, 3))
+        val earlier = state.unfinishedRuns.single()
+        assertTrue(state.openRoutineStart(secondRoutine.id))
         assertEquals(AppScreen.RoutineStart(secondRoutine.id), state.screen)
-        assertEquals(AppDialog.Replace(secondRoutine.id), state.dialog)
-        assertEquals(firstRoutine.id, state.activeSession?.routineId)
-        assertEquals(firstRoutine.steps[2].id, state.activeSession?.currentStepId)
+        assertNull(state.dialog)
+        assertEquals(earlier, state.unfinishedRuns.single())
     }
 
     @Test
     fun validationCompleteTargetClearsPersistedSession() {
         val store = FakeSessionStore(saved = ActiveSession(firstRoutine.id, firstRoutine.steps[1].id))
-        val state = VisualRoutinesState(store)
+        val state = newState(store)
 
         val opened = state.openComplete(firstRoutine.id)
 
@@ -201,25 +211,6 @@ class VisualRoutinesStateTest {
         assertNull(state.activeSession)
         assertNull(store.saved)
         assertEquals(AppScreen.Complete(firstRoutine.id), state.screen)
-    }
-
-    @Test
-    fun bundledCookingRoutineIsAvailableForRealUseTesting() {
-        val routine = BundledRoutines.all.first { it.id == "chickpea-salad-bowl" }
-
-        assertEquals("Chickpea salad bowl", routine.name)
-        assertEquals(10, routine.steps.size)
-        assertEquals("Open the chickpea container.", routine.steps[2].instruction)
-    }
-
-    @Test
-    fun bundledCleaningRoutineUsesConcreteRealUseWording() {
-        val routine = BundledRoutines.all.first { it.id == "clean-a-room" }
-
-        assertEquals("Clean a room", routine.name)
-        assertEquals(8, routine.steps.size)
-        assertEquals("Clear the floor for vacuuming.", routine.steps[1].instruction)
-        assertEquals("Put the vacuum cleaner away.", routine.steps.last().instruction)
     }
 
     @Test
@@ -234,9 +225,9 @@ class VisualRoutinesStateTest {
                 ),
             ),
         )
-        val state = VisualRoutinesState(
+        val state = newState(
             sessionStore = FakeSessionStore(),
-            routineRepository = FakeRoutineRepository(RoutineCatalog(listOf(userRoutine) + BundledRoutines.all)),
+            routineRepository = FakeRoutineRepository(RoutineCatalog(listOf(userRoutine) + PublishedExampleCatalog.all)),
         )
 
         assertEquals(userRoutine.id, state.routines.first().id)
@@ -245,7 +236,7 @@ class VisualRoutinesStateTest {
 
     @Test
     fun openingManageRoutinesShowsManageScreen() {
-        val state = VisualRoutinesState(FakeSessionStore())
+        val state = newState(FakeSessionStore())
 
         state.openManageRoutines()
 
@@ -254,7 +245,7 @@ class VisualRoutinesStateTest {
 
     @Test
     fun privacyPolicyReturnsToSettings() {
-        val state = VisualRoutinesState(FakeSessionStore())
+        val state = newState(FakeSessionStore())
 
         state.openSettings()
         state.openPrivacyPolicy()
@@ -267,16 +258,70 @@ class VisualRoutinesStateTest {
     }
 
     @Test
+    fun publicSettingsPagesRemainAvailableWithEditingOnOrOffAndPreserveSettingsAndProgress() {
+        for (editing in listOf(true, false)) for ((openPage, expectedScreen) in listOf(
+            VisualRoutinesState::openEditingSettings to AppScreen.EditingSettings,
+            VisualRoutinesState::openAppearanceSettings to AppScreen.AppearanceSettings,
+            VisualRoutinesState::openUserGuide to AppScreen.UserGuide,
+            VisualRoutinesState::openPrivacyPolicy to AppScreen.PrivacyPolicy,
+            VisualRoutinesState::openErrorLogSettings to AppScreen.ErrorLogSettings,
+            VisualRoutinesState::openFeedback to AppScreen.Feedback,
+        )) {
+            val state = newState(FakeSessionStore())
+            state.updateAllowRoutineEditing(editing)
+            state.openHomeWithPausedSession("prepare-for-exercise", 2)
+            val settings = state.homeSettings
+            val progress = state.activeSession
+            val routines = state.routines
+            state.openSettings()
+            openPage(state)
+            assertEquals(expectedScreen, state.screen)
+            state.backToSettings()
+            assertEquals(AppScreen.Settings, state.screen)
+            assertEquals(settings, state.homeSettings)
+            assertEquals(progress, state.activeSession)
+            assertEquals(routines, state.routines)
+        }
+    }
+
+    @Test
+    fun loggingSetterRequiresEditingAndPermissionChangesRetainTheSavedChoice() {
+        for (enabled in listOf(false, true)) {
+            var saved = HomeSettings(allowRoutineEditing = false, technicalErrorLoggingEnabled = enabled)
+            var writes = 0
+            val store = object : SettingsStore {
+                override fun load() = saved
+                override fun save(settings: HomeSettings) { saved = settings; writes++ }
+            }
+            val state = newState(FakeSessionStore(), settingsStore = store)
+            state.openErrorLogSettings()
+            state.updateTechnicalErrorLogging(!enabled)
+            assertEquals(0, writes)
+            assertEquals(enabled, state.homeSettings.technicalErrorLoggingEnabled)
+            state.updateAllowRoutineEditing(true)
+            assertEquals(enabled, saved.technicalErrorLoggingEnabled)
+            state.updateTechnicalErrorLogging(!enabled)
+            assertEquals(!enabled, saved.technicalErrorLoggingEnabled)
+            state.updateAllowRoutineEditing(false)
+            val before = writes
+            state.updateTechnicalErrorLogging(enabled)
+            assertEquals(before, writes)
+            assertEquals(!enabled, saved.technicalErrorLoggingEnabled)
+            assertEquals(AppScreen.ErrorLogSettings, state.screen)
+        }
+    }
+
+    @Test
     fun homeSettingsPersistAndHideBundledRoutinesWithoutHidingUserRoutines() {
         val userRoutine = testUserRoutine()
         val settingsStore = InMemorySettingsStore()
         val repository = FakeRoutineRepository(
             RoutineCatalog(
-                routines = listOf(userRoutine) + BundledRoutines.all,
+                routines = listOf(userRoutine) + PublishedExampleCatalog.all,
                 userRoutineIds = setOf(userRoutine.id),
             ),
         )
-        val state = VisualRoutinesState(FakeSessionStore(), repository, settingsStore)
+        val state = newState(FakeSessionStore(), repository, settingsStore)
 
         state.openSettings()
         state.updateShowExampleRoutines(false)
@@ -289,10 +334,54 @@ class VisualRoutinesStateTest {
             settingsStore.load(),
         )
 
-        val restoredState = VisualRoutinesState(FakeSessionStore(), repository, settingsStore)
+        val restoredState = newState(FakeSessionStore(), repository, settingsStore)
 
         assertEquals(state.homeSettings, restoredState.homeSettings)
         assertEquals(listOf(userRoutine), restoredState.homeRoutines)
+    }
+
+    @Test
+    fun homeVisibilityEntryAndUpdatesAreBlockedWithoutEditingPermission() {
+        for (show in listOf(false, true)) {
+            val saved = HomeSettings(showExampleRoutines = show, allowRoutineEditing = false)
+            var writes = 0
+            val store = object : SettingsStore {
+                override fun load() = saved
+                override fun save(settings: HomeSettings) { writes++ }
+            }
+            val state = newState(FakeSessionStore(), settingsStore = store)
+            state.openHomeWithPausedSession(firstRoutine.id, 1)
+            val progress = state.activeSession
+            state.openSettings()
+            state.openHomeSettings()
+            state.updateShowExampleRoutines(!show)
+
+            assertEquals(AppScreen.Settings, state.screen)
+            assertEquals(saved, state.homeSettings)
+            assertEquals(0, writes)
+            assertEquals(progress, state.activeSession)
+            assertEquals(if (show) PublishedExampleCatalog.all else emptyList<Routine>(), state.homeRoutines)
+        }
+    }
+
+    @Test
+    fun revokingEditingOnHomeSettingsReturnsToSettingsWithoutChangingVisibility() {
+        val store = InMemorySettingsStore()
+        val state = newState(FakeSessionStore(), settingsStore = store)
+        state.openSettings()
+        state.openHomeSettings()
+        assertEquals(AppScreen.HomeSettings, state.screen)
+        state.updateShowExampleRoutines(false)
+        state.updateAllowRoutineEditing(false)
+        assertEquals(AppScreen.Settings, state.screen)
+        state.updateShowExampleRoutines(true)
+        assertEquals(HomeSettings(false, false), store.load())
+        state.updateAllowRoutineEditing(true)
+        state.openHomeSettings()
+        state.updateShowExampleRoutines(true)
+        state.backToSettings()
+        assertEquals(HomeSettings(), store.load())
+        assertEquals(AppScreen.Settings, state.screen)
     }
 
     @Test
@@ -300,11 +389,11 @@ class VisualRoutinesStateTest {
         val userRoutine = testUserRoutine()
         val repository = FakeRoutineRepository(
             RoutineCatalog(
-                routines = listOf(userRoutine) + BundledRoutines.all,
+                routines = listOf(userRoutine) + PublishedExampleCatalog.all,
                 userRoutineIds = setOf(userRoutine.id),
             ),
         )
-        val state = VisualRoutinesState(FakeSessionStore(), repository)
+        val state = newState(FakeSessionStore(), repository)
 
         state.updateAllowRoutineEditing(false)
         state.openManageRoutines()
@@ -324,9 +413,9 @@ class VisualRoutinesStateTest {
 
     @Test
     fun cancellingCreateRoutineFromManageReturnsToManage() {
-        val state = VisualRoutinesState(FakeSessionStore())
+        val state = newState(FakeSessionStore())
         state.openManageRoutines()
-        state.openCreateRoutineFromManage()
+        state.openCreateRoutineFromManage(RoutineReadingLanguage.English)
 
         state.cancelCreateRoutine()
 
@@ -335,8 +424,8 @@ class VisualRoutinesStateTest {
 
     @Test
     fun creatingRoutineUpdatesCatalogAndReturnsHome() {
-        val repository = FakeRoutineRepository(RoutineCatalog(BundledRoutines.all))
-        val state = VisualRoutinesState(
+        val repository = FakeRoutineRepository(RoutineCatalog(PublishedExampleCatalog.all))
+        val state = newState(
             sessionStore = FakeSessionStore(),
             routineRepository = repository,
         )
@@ -374,10 +463,10 @@ class VisualRoutinesStateTest {
 
     @Test
     fun creatingRoutineReusesStableIdAfterReportedFailure() {
-        val repository = FakeRoutineRepository(RoutineCatalog(BundledRoutines.all)).apply {
+        val repository = FakeRoutineRepository(RoutineCatalog(PublishedExampleCatalog.all)).apply {
             createFailuresRemaining = 1
         }
-        val state = VisualRoutinesState(FakeSessionStore(), repository)
+        val state = newState(FakeSessionStore(), repository)
         state.openCreateRoutine()
         val steps = listOf(RoutineStepContent("Take the old sheet off the mattress."))
 
@@ -391,10 +480,10 @@ class VisualRoutinesStateTest {
 
     @Test
     fun aNewEditorDoesNotReuseTheIdentityOfACancelledOrSavedDraft() {
-        val repository = FakeRoutineRepository(RoutineCatalog(BundledRoutines.all)).apply {
+        val repository = FakeRoutineRepository(RoutineCatalog(PublishedExampleCatalog.all)).apply {
             createFailuresRemaining = 1
         }
-        val state = VisualRoutinesState(FakeSessionStore(), repository)
+        val state = newState(FakeSessionStore(), repository)
         val steps = listOf(RoutineStepContent("Take the cloth."))
         state.openCreateRoutine()
         assertFalse(state.createRoutine("Cancelled draft", steps))
@@ -410,7 +499,7 @@ class VisualRoutinesStateTest {
 
     @Test
     fun openingCreateRoutineCanCarryPrefilledDraft() {
-        val state = VisualRoutinesState(FakeSessionStore())
+        val state = newState(FakeSessionStore())
         val draft = CreateRoutineDraft(
             title = "Change bed linen",
             steps = listOf(
@@ -429,8 +518,8 @@ class VisualRoutinesStateTest {
 
     @Test
     fun creatingRoutineRejectsBlankFields() {
-        val repository = FakeRoutineRepository(RoutineCatalog(BundledRoutines.all))
-        val state = VisualRoutinesState(
+        val repository = FakeRoutineRepository(RoutineCatalog(PublishedExampleCatalog.all))
+        val state = newState(
             sessionStore = FakeSessionStore(),
             routineRepository = repository,
         )
@@ -452,8 +541,8 @@ class VisualRoutinesStateTest {
 
     @Test
     fun creatingRoutineRejectsBlankNote() {
-        val repository = FakeRoutineRepository(RoutineCatalog(BundledRoutines.all))
-        val state = VisualRoutinesState(
+        val repository = FakeRoutineRepository(RoutineCatalog(PublishedExampleCatalog.all))
+        val state = newState(
             sessionStore = FakeSessionStore(),
             routineRepository = repository,
         )
@@ -482,11 +571,11 @@ class VisualRoutinesStateTest {
             note = "Put the old sheet in the laundry basket.",
             image = image,
         )
-        val state = VisualRoutinesState(
+        val state = newState(
             sessionStore = FakeSessionStore(),
             routineRepository = FakeRoutineRepository(
                 RoutineCatalog(
-                    routines = listOf(userRoutine) + BundledRoutines.all,
+                    routines = listOf(userRoutine) + PublishedExampleCatalog.all,
                     userRoutineIds = setOf(userRoutine.id),
                 ),
             ),
@@ -511,11 +600,11 @@ class VisualRoutinesStateTest {
         val userRoutine = testUserRoutine()
         val repository = FakeRoutineRepository(
             RoutineCatalog(
-                routines = listOf(userRoutine) + BundledRoutines.all,
+                routines = listOf(userRoutine) + PublishedExampleCatalog.all,
                 userRoutineIds = setOf(userRoutine.id),
             ),
         )
-        val state = VisualRoutinesState(FakeSessionStore(), repository)
+        val state = newState(FakeSessionStore(), repository)
 
         state.openManageRoutines()
         state.openEditRoutine(userRoutine.id)
@@ -544,11 +633,11 @@ class VisualRoutinesStateTest {
         val userRoutine = testUserRoutine()
         val repository = FakeRoutineRepository(
             RoutineCatalog(
-                routines = listOf(userRoutine) + BundledRoutines.all,
+                routines = listOf(userRoutine) + PublishedExampleCatalog.all,
                 userRoutineIds = setOf(userRoutine.id),
             ),
         )
-        val state = VisualRoutinesState(FakeSessionStore(), repository)
+        val state = newState(FakeSessionStore(), repository)
 
         state.openManageRoutines()
         state.requestDeleteRoutine(userRoutine.id)
@@ -566,11 +655,11 @@ class VisualRoutinesStateTest {
     @Test
     fun activeUserRoutineCannotBeEditedOrDeleted() {
         val userRoutine = testUserRoutine()
-        val state = VisualRoutinesState(
+        val state = newState(
             sessionStore = FakeSessionStore(),
             routineRepository = FakeRoutineRepository(
                 RoutineCatalog(
-                    routines = listOf(userRoutine) + BundledRoutines.all,
+                    routines = listOf(userRoutine) + PublishedExampleCatalog.all,
                     userRoutineIds = setOf(userRoutine.id),
                 ),
             ),
@@ -598,11 +687,11 @@ class VisualRoutinesStateTest {
                 ),
             ),
         )
-        val state = VisualRoutinesState(
+        val state = newState(
             sessionStore = FakeSessionStore(),
             routineRepository = FakeRoutineRepository(
                 RoutineCatalog(
-                    routines = listOf(firstUserRoutine, secondUserRoutine) + BundledRoutines.all,
+                    routines = listOf(firstUserRoutine, secondUserRoutine) + PublishedExampleCatalog.all,
                     userRoutineIds = setOf(firstUserRoutine.id, secondUserRoutine.id),
                 ),
             ),
@@ -621,30 +710,12 @@ class VisualRoutinesStateTest {
 
     @Test
     fun invalidSavedSessionIsIgnoredWhenRepositoryDoesNotContainRoutine() {
-        val state = VisualRoutinesState(
+        val state = newState(
             sessionStore = FakeSessionStore(saved = ActiveSession("missing", "missing-step")),
-            routineRepository = FakeRoutineRepository(RoutineCatalog(BundledRoutines.all)),
+            routineRepository = FakeRoutineRepository(RoutineCatalog(PublishedExampleCatalog.all)),
         )
 
         assertNull(state.activeSession)
-    }
-}
-
-private class FakeSessionStore(
-    var saved: ActiveSession? = null,
-) : SessionStore {
-    var wasCleared = false
-        private set
-
-    override fun load(routines: List<Routine>): ActiveSession? = saved
-
-    override fun save(session: ActiveSession) {
-        saved = session
-    }
-
-    override fun clear() {
-        saved = null
-        wasCleared = true
     }
 }
 
@@ -652,6 +723,9 @@ private class FakeRoutineRepository(
     initialCatalog: RoutineCatalog,
 ) : RoutineRepository {
     private var catalog = initialCatalog
+    override val bundledContent = EnglishBundledRoutineContentSource(
+        initialCatalog.routines.filterNot { it.id in initialCatalog.userRoutineIds },
+    )
     val createdRoutineIds = mutableListOf<String>()
     var createFailuresRemaining: Int = 0
     var createdTitle: String? = null
@@ -671,6 +745,7 @@ private class FakeRoutineRepository(
         routineId: String,
         title: String,
         steps: List<RoutineStepContent>,
+        readingLanguage: RoutineReadingLanguage,
     ): RoutineCatalog {
         createdRoutineIds += routineId
         createdTitle = title
@@ -682,6 +757,7 @@ private class FakeRoutineRepository(
         val routine = Routine(
             id = routineId,
             name = title,
+            readingLanguage = readingLanguage,
             steps = steps.mapIndexed { index, step ->
                 RoutineStep(
                     id = step.id ?: "22222222-2222-4222-8222-${(index + 1).toString().padStart(12, '0')}",
@@ -701,12 +777,14 @@ private class FakeRoutineRepository(
         routineId: String,
         title: String,
         steps: List<RoutineStepContent>,
+        readingLanguage: RoutineReadingLanguage,
     ): RoutineCatalog {
         updatedRoutineId = routineId
         updatedSteps = steps
         val updatedRoutine = Routine(
             id = routineId,
             name = title,
+            readingLanguage = readingLanguage,
             steps = steps.mapIndexed { index, step ->
                 RoutineStep(
                     id = step.id ?: "22222222-2222-4222-8222-${(index + 1).toString().padStart(12, '0')}",

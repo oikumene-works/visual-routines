@@ -27,13 +27,13 @@ class CreateRecoveryTest {
     private val restoration = StateRestorationTester(compose)
 
     private fun freshState(documentBackend: AtomicDocumentBackend = AndroidXAtomicDocumentBackend(file)) =
-        VisualRoutinesState(
-            SharedPreferencesSessionStore(application),
-            JsonRoutineRepository(JsonRoutineStore(AtomicDocumentIo(documentBackend), "recovery test")),
+        testState(
+            application,
+            JsonRoutineRepository(JsonRoutineStore(AtomicDocumentIo(documentBackend), "recovery test"), resourceExamples()),
         )
 
     private fun checkRetry(restore: Boolean) {
-        state.value.openCreateRoutine(CreateRoutineDraft("My routine", listOf(RoutineStepContent("First step."))))
+        state.value.openCreateRoutine(CreateRoutineDraft("My routine", listOf(RoutineStepContent("First step.")), RoutineReadingLanguage.Finnish))
         restoration.setContent { VisualRoutinesApp(state.value) }
         compose.onNodeWithText("Save").performScrollTo().performClick()
         compose.runOnIdle {
@@ -42,6 +42,8 @@ class CreateRecoveryTest {
             assertEquals(2, backend.failedReads)
         }
         val committed = JsonRoutineStore(file).load().routines.single()
+        val notice = "The app could not confirm whether the routine was saved. You can try saving again."
+        compose.onNodeWithText(notice).assertIsDisplayed()
         compose.onNodeWithText("Routine name").performScrollTo().performTextReplacement("Revised after failure")
         if (restore) {
             // The composition's saved state survives, but the old state/repository do not.
@@ -49,12 +51,15 @@ class CreateRecoveryTest {
             restoration.emulateSavedInstanceStateRestore()
         }
         compose.onNodeWithText("Revised after failure").assertExists()
+        compose.onNodeWithText(notice).assertExists()
         compose.onNodeWithText("Save").performScrollTo().performClick()
         val saved = JsonRoutineStore(file).load().routines
         assertEquals(listOf(committed.id), saved.map { it.id })
         assertEquals("Revised after failure", saved.single().title)
+        assertEquals(RoutineReadingLanguage.Finnish, saved.single().readingLanguage)
         assertEquals(committed.steps, saved.single().steps)
         compose.runOnIdle { assertEquals(AppScreen.Home, state.value.screen) }
+        compose.onNodeWithText(notice).assertDoesNotExist()
     }
 
     @Test fun uncertainCreateRetryAfterRestorationKeepsOneRoutine() = checkRetry(restore = true)

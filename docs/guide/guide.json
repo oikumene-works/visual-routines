@@ -1,0 +1,392 @@
+{
+  "formatVersion": 1,
+  "versionName": "1.0.0",
+  "versionCode": 4,
+  "sections": [
+    {
+      "id": "steps",
+      "anchors": {
+        "fi": "tee-rutiini-askel-kerrallaan",
+        "en": "follow-a-routine-step-by-step"
+      },
+      "topics": [
+        {
+          "id": "try-example",
+          "anchors": {
+            "fi": "kokeile-esimerkkirutiinia",
+            "en": "try-an-example-routine"
+          }
+        },
+        {
+          "id": "previous-step",
+          "anchors": {
+            "fi": "palaa-edelliseen-askeleeseen",
+            "en": "go-back-to-the-previous-step"
+          }
+        },
+        {
+          "id": "pause-routine",
+          "anchors": {
+            "fi": "keskeytä-rutiini-ja-palaa-etusivulle",
+            "en": "pause-a-routine-and-return-to-the-home-screen"
+          }
+        },
+        {
+          "id": "finish-routine",
+          "anchors": {
+            "fi": "tee-rutiini-loppuun",
+            "en": "finish-a-routine"
+          }
+        }
+      ]
+    },
+    {
+      "id": "resume",
+      "anchors": {
+        "fi": "jatka-kesken-jäänyttä-rutiinia-tai-aloita-se-alusta",
+        "en": "continue-a-paused-routine-or-start-over"
+      },
+      "topics": [
+        {
+          "id": "start-over",
+          "anchors": {
+            "fi": "haluatko-aloittaa-rutiinin-alusta",
+            "en": "want-to-start-the-routine-over"
+          }
+        }
+      ]
+    },
+    {
+      "id": "troubleshooting",
+      "anchors": {
+        "fi": "kun-jokin-ei-onnistu",
+        "en": "when-something-goes-wrong"
+      },
+      "topics": [
+        {
+          "id": "cannot-edit",
+          "anchors": {
+            "fi": "miksi-en-voi-muokata-rutiinia",
+            "en": "why-cant-i-edit-a-routine"
+          }
+        },
+        {
+          "id": "save-failed",
+          "anchors": {
+            "fi": "mitä-teen-jos-tallennus-epäonnistuu",
+            "en": "what-should-i-do-if-the-app-cant-save"
+          }
+        },
+        {
+          "id": "missing-completion",
+          "anchors": {
+            "fi": "miksi-suoritus-ei-näy-kalenterissa",
+            "en": "why-is-a-completion-missing-from-the-calendar"
+          }
+        },
+        {
+          "id": "missing-example",
+          "anchors": {
+            "fi": "miksi-esimerkkirutiini-katosi-etusivulta",
+            "en": "why-did-an-example-routine-disappear-from-the-home-screen"
+          }
+        },
+        {
+          "id": "troubleshooting-tips",
+          "anchors": {
+            "fi": "mitä-voin-itse-kokeilla-jos-ongelma-toistuu",
+            "en": "what-else-can-i-try-if-the-problem-keeps-happening"
+          }
+        },
+        {
+          "id": "duplicate-routine-names",
+          "anchors": {
+            "fi": "mitä-teen-jos-rutiineilla-on-sama-nimi",
+            "en": "what-if-two-or-more-routines-have-the-same-name"
+          }
+        }
+      ]
+    },
+    {
+      "id": "personal",
+      "anchors": {
+        "fi": "omat-rutiinit--luo-muokkaa-ja-poista",
+        "en": "your-own-routines--create-edit-and-delete"
+      },
+      "topics": [
+        {
+          "id": "allow-editing",
+          "anchors": {
+            "fi": "salli-muokkaus-tai-kytke-se-pois-päältä",
+            "en": "allow-editing-or-turn-it-off"
+          }
+        },
+        {
+          "id": "create-routine",
+          "anchors": {
+            "fi": "luo-oma-rutiini-tyhjästä",
+            "en": "create-your-own-routine-from-scratch"
+          }
+        },
+        {
+          "id": "edit-routine",
+          "anchors": {
+            "fi": "muokkaa-omaa-rutiinia",
+            "en": "edit-your-own-routine"
+          }
+        },
+        {
+          "id": "built-in-image",
+          "anchors": {
+            "fi": "lisää-askeleeseen-valmis-kuva",
+            "en": "add-a-built-in-image-to-a-step"
+          }
+        },
+        {
+          "id": "image-description",
+          "anchors": {
+            "fi": "milloin-kuva-tarvitsee-kuvauksen",
+            "en": "when-does-an-image-need-a-description"
+          }
+        },
+        {
+          "id": "personal-photo",
+          "anchors": {
+            "fi": "lisää-askeleeseen-oma-valokuva",
+            "en": "add-your-own-photo-to-a-step"
+          }
+        },
+        {
+          "id": "remove-image",
+          "anchors": {
+            "fi": "poista-kuva-askeleesta",
+            "en": "remove-an-image-from-a-step"
+          }
+        },
+        {
+          "id": "recover-image",
+          "anchors": {
+            "fi": "poistitko-kuvan-vahingossa",
+            "en": "did-you-remove-an-image-by-mistake"
+          }
+        },
+        {
+          "id": "step-notes",
+          "anchors": {
+            "fi": "askeleen-tarkennus--lisää-muokkaa-tai-poista",
+            "en": "step-notes--add-edit-or-remove-a-note"
+          }
+        },
+        {
+          "id": "add-step",
+          "anchors": {
+            "fi": "lisää-rutiiniin-uusi-askel",
+            "en": "add-a-step-to-a-routine"
+          }
+        },
+        {
+          "id": "reorder-steps",
+          "anchors": {
+            "fi": "muuta-askelten-järjestystä",
+            "en": "change-the-order-of-steps"
+          }
+        },
+        {
+          "id": "delete-step",
+          "anchors": {
+            "fi": "poista-tarpeeton-askel",
+            "en": "delete-a-step-you-no-longer-need"
+          }
+        },
+        {
+          "id": "copy-example",
+          "anchors": {
+            "fi": "luo-oma-rutiini-toisen-pohjalta",
+            "en": "create-a-routine-from-another-routine"
+          }
+        },
+        {
+          "id": "reorder-routines",
+          "anchors": {
+            "fi": "muuta-rutiinien-järjestystä-etusivulla",
+            "en": "change-the-order-of-routines-on-the-home-screen"
+          }
+        },
+        {
+          "id": "delete-routine",
+          "anchors": {
+            "fi": "poista-oma-rutiini",
+            "en": "delete-one-of-your-routines"
+          }
+        }
+      ]
+    },
+    {
+      "id": "history",
+      "anchors": {
+        "fi": "suoritushistoria-ja-kalenterit",
+        "en": "completion-history-and-calendars"
+      },
+      "topics": [
+        {
+          "id": "enable-recording",
+          "anchors": {
+            "fi": "ota-suoritusten-tallennus-käyttöön",
+            "en": "turn-on-recording-for-a-routine"
+          }
+        },
+        {
+          "id": "completion-data",
+          "anchors": {
+            "fi": "mitä-suorituksesta-tallennetaan",
+            "en": "what-does-the-app-save-when-i-finish-a-routine"
+          }
+        },
+        {
+          "id": "routine-calendar",
+          "anchors": {
+            "fi": "katso-yhden-rutiinin-suoritukset-kalenterista",
+            "en": "see-completions-for-one-routine-on-the-calendar"
+          }
+        },
+        {
+          "id": "calendar-counts",
+          "anchors": {
+            "fi": "mitä-luvut-yhden-rutiinin-kalenterin-yläpuolella-tarkoittavat",
+            "en": "what-do-the-numbers-above-a-single-routines-calendar-mean"
+          }
+        },
+        {
+          "id": "combined-calendar",
+          "anchors": {
+            "fi": "katso-kaikkien-rutiinien-suoritukset-samasta-kalenterista",
+            "en": "see-all-your-routines-on-one-calendar"
+          }
+        },
+        {
+          "id": "paused-history",
+          "anchors": {
+            "fi": "miten-avaan-kesken-jääneen-rutiinin-suoritushistorian",
+            "en": "how-do-i-open-the-history-of-a-paused-routine"
+          }
+        },
+        {
+          "id": "completion-states",
+          "anchors": {
+            "fi": "mitä-eroa-on-keskeneräisellä-kirjaamista-odottavalla-ja-kirjatulla-suorituksella",
+            "en": "whats-the-difference-between-a-paused-routine-a-pending-completion-and-a-recorded-completion"
+          }
+        },
+        {
+          "id": "retention-period",
+          "anchors": {
+            "fi": "kuinka-kauan-sovellus-säilyttää-tiedot-suorituksistani",
+            "en": "how-long-does-the-app-keep-details-of-my-completions"
+          }
+        },
+        {
+          "id": "change-retention",
+          "anchors": {
+            "fi": "muuta-suoritusten-säilytysaikaa",
+            "en": "change-how-long-completions-are-kept"
+          }
+        },
+        {
+          "id": "disable-recording",
+          "anchors": {
+            "fi": "kytke-suoritusten-tallennus-pois-päältä",
+            "en": "turn-off-recording-for-a-routine"
+          }
+        },
+        {
+          "id": "delete-pending-completions",
+          "anchors": {
+            "fi": "poista-kirjaamista-odottavia-suorituksia",
+            "en": "delete-completions-waiting-to-be-recorded"
+          }
+        },
+        {
+          "id": "delete-routine-history",
+          "anchors": {
+            "fi": "poista-yhden-rutiinin-suoritushistoria",
+            "en": "delete-the-completion-history-for-one-routine"
+          }
+        }
+      ]
+    },
+    {
+      "id": "preferences",
+      "anchors": {
+        "fi": "esimerkkirutiinien-näkyvyys-teema-kieli-ja-talkback",
+        "en": "visibility-of-example-routines-theme-language-and-talkback"
+      },
+      "topics": [
+        {
+          "id": "example-visibility",
+          "anchors": {
+            "fi": "piilota-tai-näytä-esimerkkirutiinit",
+            "en": "hide-or-show-example-routines"
+          }
+        },
+        {
+          "id": "theme",
+          "anchors": {
+            "fi": "vaihda-sovelluksen-teema",
+            "en": "change-the-app-theme"
+          }
+        },
+        {
+          "id": "app-language",
+          "anchors": {
+            "fi": "vaihda-sovelluksen-kieli",
+            "en": "change-the-app-language"
+          }
+        },
+        {
+          "id": "talkback-language",
+          "anchors": {
+            "fi": "valitse-askelohjeiden-lukukieli-talkback",
+            "en": "choose-the-language-talkback-uses-for-step-instructions"
+          }
+        }
+      ]
+    },
+    {
+      "id": "privacy",
+      "anchors": {
+        "fi": "tietosuoja-tekninen-virheloki-ja-palaute",
+        "en": "privacy-the-technical-error-log-and-feedback"
+      },
+      "topics": [
+        {
+          "id": "offline-use",
+          "anchors": {
+            "fi": "tarvitsenko-käyttäjätilin-tai-verkkoyhteyden",
+            "en": "do-i-need-an-account-or-an-internet-connection"
+          }
+        },
+        {
+          "id": "storage-and-backups",
+          "anchors": {
+            "fi": "tietojen-tallennus-varmuuskopiointi-ja-laitteen-vaihto",
+            "en": "data-storage-backups-and-switching-devices"
+          }
+        },
+        {
+          "id": "error-log",
+          "anchors": {
+            "fi": "mihin-teknistä-virhelokia-käytetään",
+            "en": "what-is-the-technical-error-log-for"
+          }
+        },
+        {
+          "id": "feedback",
+          "anchors": {
+            "fi": "anna-palautetta-tai-ilmoita-virheestä",
+            "en": "give-feedback-or-report-a-bug"
+          }
+        }
+      ]
+    }
+  ]
+}
