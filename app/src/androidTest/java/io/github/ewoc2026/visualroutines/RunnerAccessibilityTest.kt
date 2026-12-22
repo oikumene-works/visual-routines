@@ -44,7 +44,7 @@ class RunnerAccessibilityTest {
 
     @Test
     fun completeCopyNamesTheRoutineAndActionsRemainDistinct() {
-        val state = VisualRoutinesState(EmptyRunnerSessionStore)
+        val state = accessibilityState(resourceExampleRepository())
         val routine = state.routines.first()
         composeTestRule.setContent {
             VisualRoutinesTheme {
@@ -53,17 +53,19 @@ class RunnerAccessibilityTest {
         }
 
         composeTestRule
+            .onNodeWithText(routine.name)
+            .assertIsDisplayed()
+        composeTestRule
             .onNodeWithText("Routine finished")
             .assertIsDisplayed()
         composeTestRule
-            .onNodeWithText("You reached the end of “${routine.name}”.")
-            .assertIsDisplayed()
-        composeTestRule
             .onNodeWithText("Return to routine list")
+            .performScrollTo()
             .assertIsDisplayed()
             .assertHasClickAction()
         composeTestRule
             .onNodeWithText("Repeat this routine")
+            .performScrollTo()
             .assertIsDisplayed()
             .assertHasClickAction()
     }
@@ -159,6 +161,7 @@ class RunnerAccessibilityTest {
                 RunnerScreenContent(
                     routineName = "Runner image validation",
                     stepPositionText = "Step 6 of 6",
+                    isLastStep = true,
                     stepStatusText = null,
                     instruction = "Read this deliberately long instruction from beginning to end, scroll until its final words remain fully visible, and confirm that the stable actions never cover any part of the text.",
                     supportingInstruction = "This is the final supporting line before the optional image.",
@@ -199,7 +202,7 @@ class RunnerAccessibilityTest {
             )
             "redundant" -> listOf(
                 "Step 3 of 6",
-                "Finish the bed with the bedspread.",
+                "Put the bedspread on the bed.",
                 "Previous",
             )
             else -> error("Unknown runner human-listen transition: $transition")
@@ -298,7 +301,7 @@ class RunnerAccessibilityTest {
                     instruction = if (isInformative) {
                         "Take the duvet out of the duvet cover."
                     } else {
-                        "Finish the bed with the bedspread."
+                        "Put the bedspread on the bed."
                     },
                     supportingInstruction = if (isInformative) {
                         "Put the old cover with the other laundry."
@@ -326,14 +329,6 @@ class RunnerAccessibilityTest {
             }
         }
     }
-}
-
-private object EmptyRunnerSessionStore : SessionStore {
-    override fun load(routines: List<Routine>): ActiveSession? = null
-
-    override fun save(session: ActiveSession) = Unit
-
-    override fun clear() = Unit
 }
 
 @TargetApi(Build.VERSION_CODES.N)

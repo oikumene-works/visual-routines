@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_history_accessibility_label">Avaa suoritushistoria</string>
+    <string name="shared_day_accessibility_label">Suoritukset %1$s</string>
+    <string name="calendar_previous">Edellinen kuukausi</string>
+    <string name="calendar_next">Seuraava kuukausi</string>
+    <string name="calendar_today">Tänään</string>
+    <string name="calendar_today_date">Tänään, %1$s</string>
+    <string name="calendar_legend">Yksi tai useampi suoritus</string>
+    <string name="calendar_empty_day">Tälle päivälle ei ole kirjattu suorituksia.</string>
+    <string name="calendar_day_description">%1$s, %2$s</string>
+    <string name="calendar_open_day_action">Avaa päivän suoritukset</string>
+    <string name="calendar_select_day_action">Valitse päivä</string>
+    <string name="calendar_streak">Peräkkäisiä kirjattuja päiviä nyt · %1$s</string>
+    <string name="calendar_at_least">Vähintään %1$s</string>
+    <string name="calendar_no_streak">Ei peräkkäisiä kirjattuja päiviä tällä hetkellä.</string>
+    <string name="calendar_oldest">Vanhin merkintä %1$s · Säilytysaika %2$s</string>
+    <string name="calendar_oldest_unlimited">Vanhin merkintä %1$s · Historia säilyy, kunnes poistat sen</string>
+    <string name="calendar_since">Tallennus alkoi %1$s.</string>
+    <string name="calendar_month_pattern">LLLL y</string>
+    <string name="calendar_date_pattern">EEEE d. MMMM y</string>
+    <string name="calendar_short_pattern">d.M.y</string>
+    <plurals name="calendar_count">
+        <item quantity="one">%1$d suoritus</item>
+        <item quantity="other">%1$d suoritusta</item>
+    </plurals>
+    <plurals name="shared_routines">
+        <item quantity="one">%1$d rutiini</item>
+        <item quantity="other">%1$d eri rutiinia</item>
+    </plurals>
+    <string name="shared_summary">%1$s · yhteensä %2$s</string>
+    <string name="shared_recording_off">Suoritusten tallennus on pois päältä kaikissa rutiineissa.\nVoit ottaa tallennuksen käyttöön avaamalla haluamasi rutiinin ja valitsemalla %1$s.</string>
+    <string-array name="calendar_weekdays">
+        <item>ma</item>
+        <item>ti</item>
+        <item>ke</item>
+        <item>to</item>
+        <item>pe</item>
+        <item>la</item>
+        <item>su</item>
+    </string-array>
+</resources>

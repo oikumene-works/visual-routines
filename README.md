@@ -3,55 +3,73 @@
 Visual Routines is a free and open-source Android app for creating and
 following simple everyday routines one step at a time.
 
-The app is local-first and designed for people who may benefit from a calm,
-low-distraction view of the current step. It is a general-purpose tool, not a
-medical, therapeutic, emergency, productivity, habit-tracking, or remote-care
-service.
+[User guide in English](docs/guide/en.md) · [Käyttöohje suomeksi](docs/guide/fi.md)
+
+Try **Change bed linen** to see how a routine works. Each step has a short
+instruction. If you pause, you can pick up where you left off. You can
+also read the guide offline in **Settings → User guide**.
+
+Visual Routines is designed for everyday tasks. It provides no medical,
+therapeutic, emergency, productivity, habit tracking or remote care services.
 
 ## Release Status
 
-Version `0.2.0` is available from
-[F-Droid](https://f-droid.org/packages/io.github.ewoc2026.visualroutines/),
-the preferred APK channel. It was added to F-Droid on 2026-11-01.
-An untagged commit or development APK is not a release.
-This repository does not publish APKs or Android App Bundles.
-
-The [0.3.0 source](CHANGELOG.md#030---2026-11-19) adds selectable appearance
-and Black (AMOLED) styling, improves keyboard visibility, and includes storage
-recovery corrections. F-Droid availability depends on its build, signing and
-publication process. Codex implemented and tested these changes; the changelog
-distinguishes automated work and human listening checks.
+[F-Droid](https://f-droid.org/packages/io.github.ewoc2026.visualroutines/)
+is the preferred place to install the app and check which version is
+available. This source tree describes [changes for 1.0.0](CHANGELOG.md#100).
+F-Droid builds, signs and distributes the app separately. This repository
+does not publish APKs or Android App Bundles.
 
 ## Features
 
-- Create, edit, reorder, and delete routines stored on the device.
-- Start a personal routine from a bundled example, keeping the example unchanged.
-- Show one clear step at a time with optional short notes.
-- Attach one optional bundled or locally selected image to a step.
-- Continue one paused routine after leaving or restarting the app.
-- Mark steps done, skip steps, go back, pause, reset, and finish a routine.
-- Hide bundled examples or routine-management controls in local settings.
-
-Visible step text remains complete and primary. Images are optional aids.
+- Create a routine from scratch, copy an example or adapt one of your own
+  routines. Editing the copy leaves the original intact.
+- Add a note, an image or both to a step. Choose a picture from your
+  device or one of the built-in images, such as keys or a phone.
+- Mark a step done, skip it or go back. You can pause several routines.
+  Each keeps its own place and step marks.
+- Turn on completion history for the routines you choose. View a calendar
+  for one routine or see all recorded completions together. You decide
+  how long to keep them.
+- Use the app and guide in English or Finnish. You can hide the examples,
+  turn off editing and choose a light or dark theme.
 
 ## Privacy And Data
 
-Visual Routines has no app account, backend, analytics, advertising, tracking,
-or Internet permission. Routine text, progress, settings, and selected image
-copies stay in app-private storage during normal use.
+Visual Routines works offline. It has no account, backend, ads, analytics,
+tracking or Internet permission. It stores routines, progress, settings and
+copies of selected images on your device. Completion history and technical
+error logging are off by default.
 
-Cloud backup is disabled. Supported Android device-to-device migration may
-transfer a narrowly allowlisted set of app data. The app does not provide its
-own export or import feature, so routines and image copies cannot be moved
-through a Visual Routines export file. See the [privacy policy](docs/privacy-policy.md).
+Cloud backup is disabled. Visual Routines has no export or import feature.
+Android may transfer your data to another supported device. Check your
+routines, images, saved progress and history on the new device before you
+erase the old one. See the [privacy policy](docs/privacy-policy.md).
 
 ## Accessibility
 
-The interaction is designed around visible text, predictable navigation,
-large-text-safe scrolling, and TalkBack semantics. The final candidate is
-validated on a phone, a tablet, Android 6.0 / API 23, font scale 2.0, and
-human-listened screen-reader paths before release. Validation supports the
-tested behavior and devices; it is not a guarantee for every configuration.
+Each instruction makes sense without its image. You can add a description
+for screen readers if the image conveys extra information. The app supports
+large text. For each of your own routines, you can tell TalkBack which
+language to use for instructions and notes.
+
+### How we checked TalkBack for 1.0.0
+
+Codex independently planned and ran TalkBack trials. A recorder based on
+scrcpy captured one action at a time. Codex listened to the recordings,
+compared speech with accessibility focus and saved data, traced problems
+in the code and checked fixes with fresh recordings.
+
+On a Galaxy A36, Android exposed the right number of routines to copy.
+Yet when Codex switched to the examples, the recording contained only
+“Valittu” (“Selected”). Codex changed how the app announces the count.
+On retest, focus stayed on the group button and TalkBack said
+“Valittavana on neljä rutiinia” (“Four routines are available”) once.
+
+The maintainer made product decisions and listened to selected cases.
+In their view, testing at this scale would have been impossible if they
+had needed to listen to every trial personally. These were development
+checks on specific devices. No user study took place.
 
 ## Build From Source
 
@@ -61,9 +79,10 @@ and validation commands.
 
 ## Project Contact
 
-Use **Send feedback** in Settings to open your email app, or copy the address
-<visual-routines@oikumene.works>. GitHub Issues remain the public work tracker.
-The address is monitored on a best-effort basis; replies are not guaranteed.
+In **Settings → Feedback**, select **Open email app** or **Copy email address**.
+You can also write to <visual-routines@oikumene.works>. Replies are not
+guaranteed. For a public report, use
+[GitHub Issues](https://github.com/oikumene-works/visual-routines/issues).
 Please leave out personal or sensitive information. Use the private route in
 [SECURITY.md](SECURITY.md) for a possible vulnerability.
 
@@ -74,6 +93,9 @@ of the upstream project and its F-Droid distribution. This does not promise a
 support service, response times, a release schedule, or acceptance of every
 report or contribution. Changes that improve source clarity, buildability,
 accessibility, translations, documentation, or F-Droid metadata are welcome.
+
+You can [contribute a translation](TRANSLATING.md) in plain text, even
+one sentence at a time.
 
 Read [CONTRIBUTING.md](CONTRIBUTING.md),
 [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md), [SECURITY.md](SECURITY.md), and
@@ -86,9 +108,12 @@ may need a new name and application id.
 
 ## License And Assets
 
-Application source and documentation are licensed under
-`GPL-3.0-or-later`; see [LICENSE](LICENSE). The four bundled bed-linen PNG
-assets are dedicated to the public domain under CC0 1.0 as recorded in
+The [GPL-3.0-or-later license](LICENSE) covers the application source
+and documentation. The four bed-linen and seven everyday object PNGs
+are dedicated to the public domain under CC0 1.0 as recorded in
 [their provenance document](docs/bundled-image-provenance.md).
 
 See [CHANGELOG.md](CHANGELOG.md) for release contents and known limitations.
+
+Codex updated this README for 1.0.0 and prepared the bilingual guides
+with the maintainer.

@@ -15,6 +15,16 @@ class SessionStoreTest {
         ),
     )
 
+    private fun migrateLegacySession(
+        routine: Routine,
+        currentStepIndex: Int,
+        doneStepIndexes: Set<String>,
+        skippedStepIndexes: Set<String>,
+    ) = LegacyProgress.read(mapOf(
+        "routine_id" to routine.id, "current_step" to currentStepIndex,
+        "done_steps" to doneStepIndexes, "skipped_steps" to skippedStepIndexes,
+    ))?.resolve(routine, null)
+
     @Test
     fun legacyIndexesMigrateToStableStepIds() {
         val session = migrateLegacySession(

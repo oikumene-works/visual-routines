@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_history_accessibility_label">@string/history_title</string>
+    <string name="shared_day_accessibility_label">%1$s</string>
+    <string name="calendar_previous">Previous month</string>
+    <string name="calendar_next">Next month</string>
+    <string name="calendar_today">Today</string>
+    <string name="calendar_today_date">Today, %1$s</string>
+    <string name="calendar_legend">One or more completions</string>
+    <string name="calendar_empty_day">No completions recorded for this day.</string>
+    <string name="calendar_day_description">%1$s, %2$s</string>
+    <!-- TalkBack supplies the gesture or keyboard shortcut before the action. -->
+    <string name="calendar_open_day_action">open this day\'s completions</string>
+    <string name="calendar_select_day_action">select this date</string>
+    <string name="calendar_streak">Consecutive days recorded so far · %1$s</string>
+    <string name="calendar_at_least">At least %1$s</string>
+    <string name="calendar_no_streak">No current streak of recorded days.</string>
+    <string name="calendar_oldest">Oldest entry %1$s · History kept for %2$s</string>
+    <string name="calendar_oldest_unlimited">Oldest entry %1$s · History kept until deleted</string>
+    <string name="calendar_since">Recording began on %1$s.</string>
+    <string name="calendar_month_pattern">LLLL y</string>
+    <string name="calendar_date_pattern">EEEE, d MMMM y</string>
+    <string name="calendar_short_pattern">d MMM y</string>
+    <plurals name="calendar_count">
+        <item quantity="one">%1$d completion</item>
+        <item quantity="other">%1$d completions</item>
+    </plurals>
+    <plurals name="shared_routines">
+        <item quantity="one">%1$d routine</item>
+        <item quantity="other">%1$d different routines</item>
+    </plurals>
+    <string name="shared_summary">%1$s · %2$s in total</string>
+    <string name="shared_recording_off">Recording is off for all routines.\nTo turn it on, open the routine you want and select %1$s.</string>
+    <string-array name="calendar_weekdays">
+        <item>Mo</item>
+        <item>Tu</item>
+        <item>We</item>
+        <item>Th</item>
+        <item>Fr</item>
+        <item>Sa</item>
+        <item>Su</item>
+    </string-array>
+</resources>

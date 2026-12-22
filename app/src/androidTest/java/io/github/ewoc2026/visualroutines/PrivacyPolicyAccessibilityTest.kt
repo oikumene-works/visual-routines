@@ -10,6 +10,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.tryPerformAccessibilityChecks
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
 import io.github.ewoc2026.visualroutines.ui.theme.VisualRoutinesTheme
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -20,10 +21,11 @@ import org.junit.runner.RunWith
 class PrivacyPolicyAccessibilityTest {
     @get:Rule
     val composeTestRule = createComposeRule()
+    private val context get() = InstrumentationRegistry.getInstrumentation().targetContext
 
     @Test
     fun settingsProvidesPrivacyPolicyAction() {
-        val state = VisualRoutinesState(PrivacyPolicySessionStore)
+        val state = accessibilityState(resourceExampleRepository())
         composeTestRule.setContent {
             VisualRoutinesTheme {
                 SettingsScreen(state)
@@ -31,7 +33,8 @@ class PrivacyPolicyAccessibilityTest {
         }
 
         composeTestRule
-            .onNodeWithText("Privacy policy")
+            .onNodeWithText(context.getString(R.string.privacy_policy_title))
+            .performScrollTo()
             .assertIsDisplayed()
             .assertHasClickAction()
             .performClick()
@@ -41,7 +44,7 @@ class PrivacyPolicyAccessibilityTest {
 
     @Test
     fun policyContentIsScrollableAndAccessible() {
-        val state = VisualRoutinesState(PrivacyPolicySessionStore)
+        val state = accessibilityState(resourceExampleRepository())
         composeTestRule.enableAccessibilityChecks()
         composeTestRule.setContent {
             VisualRoutinesTheme {
@@ -49,19 +52,12 @@ class PrivacyPolicyAccessibilityTest {
             }
         }
 
-        composeTestRule.onNodeWithText("Data stored on your device").assertIsDisplayed()
+        composeTestRule.onNodeWithText(context.getString(R.string.privacy_policy_local_data_heading))
+            .performScrollTo().assertIsDisplayed()
         composeTestRule
-            .onNodeWithText("Project contact")
+            .onNodeWithText(context.getString(R.string.privacy_policy_contact_heading))
             .performScrollTo()
             .assertIsDisplayed()
         composeTestRule.onRoot().tryPerformAccessibilityChecks()
     }
-}
-
-private object PrivacyPolicySessionStore : SessionStore {
-    override fun load(routines: List<Routine>): ActiveSession? = null
-
-    override fun save(session: ActiveSession) = Unit
-
-    override fun clear() = Unit
 }

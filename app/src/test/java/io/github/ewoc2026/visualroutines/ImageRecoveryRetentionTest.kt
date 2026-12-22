@@ -28,7 +28,7 @@ class ImageRecoveryRetentionTest {
 
     @After fun cleanup() { root.deleteRecursively() }
 
-    private fun newRepository() = ImageRoutineRepository(JsonRoutineRepository(JsonRoutineStore(catalogFile)), images)
+    private fun newRepository() = ImageRoutineRepository(JsonRoutineRepository(JsonRoutineStore(catalogFile), resourceExamples()), images)
 
     private fun restartOwners(initializeHome: Boolean = true) {
         images = ImportedImageStore(imageDirectory, draftsDirectory)

@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Resolve this marker together with the catalog, including Android's fallback locale. -->
+    <string name="example_content_language">en</string>
+
+    <!-- Keep each resource with its action when reordering the example. -->
+    <string name="example_bed_linen_name">Change bed linen</string>
+    <string name="example_bed_linen_remove_bedspread">Take the bedspread off the bed.</string>
+    <string name="example_bed_linen_remove_duvet">Take the duvet out of the duvet cover.</string>
+    <string name="example_bed_linen_remove_pillow">Take the pillow out of the pillowcase.</string>
+    <string name="example_bed_linen_remove_sheet">Take the sheet off the mattress.</string>
+    <string name="example_bed_linen_remove_sheet_description">Two hands pull the old gray fitted sheet away from a bare mattress corner.</string>
+    <string name="example_bed_linen_collect_laundry">Put the old bed linen in the laundry basket.</string>
+    <string name="example_bed_linen_fit_sheet">Put a clean sheet on the mattress.</string>
+    <string name="example_bed_linen_insert_pillow">Put the pillow in a clean pillowcase.</string>
+    <string name="example_bed_linen_insert_duvet">Put the duvet in a clean duvet cover.</string>
+    <string name="example_bed_linen_finish">Put the bedspread on the bed.</string>
+
+    <string name="example_exercise_name">Prepare for exercise</string>
+    <string name="example_exercise_change_clothes">Change into workout clothes.</string>
+    <string name="example_exercise_fill_bottle">Fill the water bottle.</string>
+    <string name="example_exercise_place_towel_and_fan">Put the towel and fan in place.</string>
+    <string name="example_exercise_put_on_heart_rate_strap">Put on the heart rate strap.</string>
+    <string name="example_exercise_turn_on_equipment">Turn on the exercise equipment.</string>
+    <string name="example_exercise_open_workout_app">Open the workout app.</string>
+    <string name="example_exercise_check_connections">Check the device connections.</string>
+    <string name="example_exercise_start_workout">Start the workout.</string>
+
+    <string name="example_room_name">Clean a room</string>
+    <string name="example_room_put_items_back">Put misplaced items back where they belong.</string>
+    <string name="example_room_clear_floor">Clear the floor for vacuuming.</string>
+    <string name="example_room_get_cloth_and_cleaner">Get a cloth and surface cleaner.</string>
+    <string name="example_room_wipe_surfaces">Wipe the surfaces.</string>
+    <string name="example_room_put_cloth_and_cleaner_away">Put the cloth and cleaner away.</string>
+    <string name="example_room_get_vacuum_cleaner">Get the vacuum cleaner.</string>
+    <string name="example_room_vacuum_floor">Vacuum the floor.</string>
+    <string name="example_room_put_vacuum_cleaner_away">Put the vacuum cleaner away.</string>
+
+    <string name="example_salad_name">Chickpea salad bowl</string>
+    <string name="example_salad_place_bowl">Put a bowl on the counter.</string>
+    <string name="example_salad_get_chickpeas">Get the chickpea container.</string>
+    <string name="example_salad_open_chickpeas">Open the chickpea container.</string>
+    <string name="example_salad_rinse_chickpeas">Drain and rinse the chickpeas.</string>
+    <string name="example_salad_add_chickpeas">Add the chickpeas to the bowl.</string>
+    <string name="example_salad_add_salad">Add the prepared salad to the bowl.</string>
+    <string name="example_salad_add_dressing">Add dressing to the bowl.</string>
+    <string name="example_salad_mix">Mix the salad.</string>
+    <string name="example_salad_put_ingredients_away">Put away the remaining ingredients.</string>
+    <string name="example_salad_eat">Eat the salad.</string>
+</resources>

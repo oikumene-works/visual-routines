@@ -8,7 +8,7 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
 
-internal const val CURRENT_ROUTINE_STORE_FORMAT_VERSION = 3
+internal const val CURRENT_ROUTINE_STORE_FORMAT_VERSION = 4
 private const val LEGACY_ROUTINE_STORE_FORMAT_VERSION = 1
 
 @Serializable
@@ -31,6 +31,7 @@ internal data class StoredRoutine(
     val id: String,
     val title: String,
     val steps: List<StoredRoutineStep>,
+    val readingLanguage: RoutineReadingLanguage = RoutineReadingLanguage.TalkBackDefault,
 ) {
     init {
         require(id.isUuidLike()) { "Routine id must be a UUID string." }
@@ -90,7 +91,20 @@ internal enum class StoredImageSemanticRole {
     REDUNDANT,
 }
 
-internal class RoutineStoreException(message: String, cause: Throwable? = null) : RuntimeException(message, cause) {
+/** Fixed failure categories; callers must never classify failures by parsing exception text. */
+internal enum class RoutineStoreFailureKind(val code: String) {
+    Unknown("unknown"),
+    Read("read"),
+    InvalidDocument("invalid_document"),
+    UnsupportedFormat("unsupported_format"),
+    Migration("migration"),
+}
+
+internal class RoutineStoreException(
+    message: String,
+    cause: Throwable? = null,
+    val kind: RoutineStoreFailureKind = RoutineStoreFailureKind.Unknown,
+) : RuntimeException(message, cause) {
     val mayHaveCommitted: Boolean
         get() = (cause as? AtomicDocumentIoException)?.commitOutcome ==
             DocumentCommitOutcome.MAY_HAVE_COMMITTED
@@ -111,29 +125,65 @@ internal data class RoutineStepContent(
 )
 
 internal interface RoutineRepository {
+    /** Use the same source for fresh lists and for resolving the language of a saved run. */
+    val bundledContent: BundledRoutineContentSource
+
     fun loadCatalog(): RoutineCatalog
 
     /**
      * Creates one routine using [routineId] as the stable identity of the
      * editor draft. Retrying the same draft updates that identity in place.
      */
-    fun createRoutine(routineId: String, title: String, steps: List<RoutineStepContent>): RoutineCatalog
-    fun updateRoutine(routineId: String, title: String, steps: List<RoutineStepContent>): RoutineCatalog
+    fun createRoutine(routineId: String, title: String, steps: List<RoutineStepContent>,
+        readingLanguage: RoutineReadingLanguage = RoutineReadingLanguage.TalkBackDefault): RoutineCatalog
+    fun updateRoutine(routineId: String, title: String, steps: List<RoutineStepContent>,
+        readingLanguage: RoutineReadingLanguage = RoutineReadingLanguage.TalkBackDefault): RoutineCatalog
+
+    /** A repository without personal storage cannot confirm a correction. */
+    fun correctNames(change: RoutineNameChange): RoutineCatalog = throw NameRejected(RoutineNameProblem.Stale)
+
     fun deleteRoutine(routineId: String): RoutineCatalog
     fun reorderUserRoutines(routineIds: List<String>): RoutineCatalog
 }
 
-internal object BundledRoutineRepository : RoutineRepository {
-    override fun loadCatalog(): RoutineCatalog = RoutineCatalog(BundledRoutines.all)
+/**
+ * Reports caller-requested catalog loads, outside image bookkeeping and save reconciliation.
+ * Wrap the complete application repository so internal reads cannot duplicate save diagnostics.
+ */
+internal class RoutineLoadLoggingRepository(
+    private val delegate: RoutineRepository,
+    private val errorLogger: TechnicalErrorLogger,
+) : RoutineRepository by delegate {
+    override fun loadCatalog(): RoutineCatalog = delegate.loadCatalog().also { catalog ->
+        catalog.userRoutineLoadError?.let { error ->
+            val failure = error.cause as? AtomicDocumentIoException
+            val outcome = failure?.commitOutcome ?: when (error.kind) {
+                RoutineStoreFailureKind.InvalidDocument,
+                RoutineStoreFailureKind.UnsupportedFormat -> DocumentCommitOutcome.NOT_ATTEMPTED
+                else -> null
+            }
+            errorLogger.routineLoadFailed(error.kind, failure?.operation, outcome)
+        }
+    }
+}
+
+internal class BundledRoutineRepository(override val bundledContent: BundledRoutineContentSource) : RoutineRepository {
+    constructor(routines: List<Routine>) : this(EnglishBundledRoutineContentSource(routines))
+
+    private val bundledRoutines get() = bundledContent.current().routines
+
+    override fun loadCatalog(): RoutineCatalog = RoutineCatalog(bundledRoutines)
 
     override fun createRoutine(
         routineId: String,
         title: String,
         steps: List<RoutineStepContent>,
+        readingLanguage: RoutineReadingLanguage,
     ): RoutineCatalog {
         val routine = Routine(
             id = routineId,
             name = title.trim(),
+            readingLanguage = readingLanguage,
             steps = steps.mapIndexed { index, step ->
                 RoutineStep(
                     id = step.id ?: generatedStepId(routineId, index),
@@ -144,7 +194,7 @@ internal object BundledRoutineRepository : RoutineRepository {
             },
         )
         return RoutineCatalog(
-            routines = listOf(routine) + BundledRoutines.all,
+            routines = listOf(routine) + bundledRoutines,
             userRoutineIds = setOf(routine.id),
         )
     }
@@ -153,6 +203,7 @@ internal object BundledRoutineRepository : RoutineRepository {
         routineId: String,
         title: String,
         steps: List<RoutineStepContent>,
+        readingLanguage: RoutineReadingLanguage,
     ): RoutineCatalog = loadCatalog()
 
     override fun deleteRoutine(routineId: String): RoutineCatalog = loadCatalog()
@@ -162,8 +213,17 @@ internal object BundledRoutineRepository : RoutineRepository {
 
 internal class JsonRoutineRepository(
     private val store: JsonRoutineStore,
-    private val bundledRoutines: List<Routine> = BundledRoutines.all,
+    override val bundledContent: BundledRoutineContentSource,
+    private val errorLogger: TechnicalErrorLogger = TechnicalErrorLogger.Disabled,
 ) : RoutineRepository {
+    constructor(
+        store: JsonRoutineStore,
+        bundledRoutines: List<Routine>,
+        errorLogger: TechnicalErrorLogger = TechnicalErrorLogger.Disabled,
+    ) : this(store, EnglishBundledRoutineContentSource(bundledRoutines), errorLogger)
+
+    private val bundledRoutines get() = bundledContent.current().routines
+
     override fun loadCatalog(): RoutineCatalog {
         return try {
             val document = store.loadOrNull()
@@ -181,24 +241,16 @@ internal class JsonRoutineRepository(
         routineId: String,
         title: String,
         steps: List<RoutineStepContent>,
+        readingLanguage: RoutineReadingLanguage,
     ): RoutineCatalog {
-        val routine = StoredRoutine(
-            id = routineId,
-            title = title.trim(),
-            steps = steps.mapIndexed { index, step ->
-                StoredRoutineStep(
-                    id = step.id ?: generatedStepId(routineId, index),
-                    instruction = step.instruction.trim(),
-                    note = step.note?.trim(),
-                    image = step.image?.normalized()?.toStoredImage(),
-                )
-            },
-        )
+        if (title.isBlank()) throw NameRejected(RoutineNameProblem.NotVisible)
+        val routine = storedRoutine(routineId, title.trim(), steps, readingLanguage)
         val document = updateAndReconcile(
             committedState = { current ->
                 current.routines.find { it.id == routine.id } == routine
             },
         ) { current ->
+            PersonalRoutineNames.from(current).problem(routineId, title)?.let { throw NameRejected(it) }
             when (val existing = current.routines.find { it.id == routine.id }) {
                 null -> current.copy(routines = current.routines + routine)
                 routine -> current
@@ -216,38 +268,40 @@ internal class JsonRoutineRepository(
         routineId: String,
         title: String,
         steps: List<RoutineStepContent>,
+        readingLanguage: RoutineReadingLanguage,
     ): RoutineCatalog {
-        val updatedRoutine = StoredRoutine(
-            id = routineId,
-            title = title.trim(),
-            steps = steps.mapIndexed { index, step ->
-                StoredRoutineStep(
-                    id = step.id ?: generatedStepId(routineId, index),
-                    instruction = step.instruction.trim(),
-                    note = step.note?.trim(),
-                    image = step.image?.normalized()?.toStoredImage(),
-                )
-            },
-        )
+        if (title.isBlank()) throw NameRejected(RoutineNameProblem.NotVisible)
+        val updatedRoutine = storedRoutine(routineId, title.trim(), steps, readingLanguage)
         val document = updateAndReconcile(
             committedState = { current ->
-                current.routines.find { it.id == routineId } == updatedRoutine
+                val saved = current.routines.find { it.id == routineId }
+                saved == updatedRoutine || saved == updatedRoutine.copy(title = title)
             },
         ) { current ->
-            require(current.routines.any { it.id == routineId }) { "Unknown user routine: $routineId" }
+            // The document may have disappeared while the editor was open.
+            val existing = current.routines.find { it.id == routineId }
+                ?: throw RoutineStoreException("The routine to update is no longer available.")
+            PersonalRoutineNames.from(current).problem(routineId, title)?.let { throw NameRejected(it) }
+            val replacement = if (existing.title == title) updatedRoutine.copy(title = title) else updatedRoutine
             current.copy(
                 routines = current.routines.map { stored ->
-                    if (stored.id == routineId) updatedRoutine else stored
+                    if (stored.id == routineId) replacement else stored
                 },
             )
         }
         return catalogFor(document)
     }
 
+    override fun correctNames(change: RoutineNameChange): RoutineCatalog =
+        catalogFor(updateAndReconcile(change::isSaved, change::applyTo))
+
     override fun deleteRoutine(routineId: String): RoutineCatalog {
         val document = updateAndReconcile(
             committedState = { current -> current.routines.none { it.id == routineId } },
         ) { current ->
+            if (current.routines.none { it.id == routineId }) {
+                throw RoutineStoreException("The selected routine is no longer available.")
+            }
             current.copy(routines = current.routines.filterNot { it.id == routineId })
         }
         return catalogFor(document)
@@ -274,13 +328,28 @@ internal class JsonRoutineRepository(
         return try {
             store.update(transform)
         } catch (error: RoutineStoreException) {
-            if (!error.mayHaveCommitted) throw error
-            val document = try {
-                store.load()
-            } catch (_: RoutineStoreException) {
+            val failure = error.cause as? AtomicDocumentIoException
+            if (!error.mayHaveCommitted) {
+                val outcome = when (failure?.commitOutcome) {
+                    DocumentCommitOutcome.NOT_ATTEMPTED -> RoutineSaveOutcome.NotAttempted
+                    DocumentCommitOutcome.NOT_COMMITTED -> RoutineSaveOutcome.NotCommitted
+                    else -> RoutineSaveOutcome.Unknown
+                }
+                errorLogger.routineSaveFailed(failure?.operation, outcome)
                 throw error
             }
-            if (!committedState(document)) throw error
+            val document = try {
+                // A missing file cannot confirm a write, even when deleting the last routine.
+                store.loadOrNull()
+            } catch (_: RoutineStoreException) {
+                errorLogger.routineSaveFailed(failure?.operation, RoutineSaveOutcome.Uncertain)
+                throw error
+            }
+            if (document == null || !committedState(document)) {
+                errorLogger.routineSaveFailed(failure?.operation, RoutineSaveOutcome.Uncertain)
+                throw error
+            }
+            errorLogger.routineSaveFailed(failure?.operation, RoutineSaveOutcome.RequestedStateFound)
             document
         }
     }
@@ -322,7 +391,13 @@ internal class JsonRoutineStore(
             }
             currentBytes?.let { decodeVersioned(it).document }
         } catch (error: AtomicDocumentIoException) {
-            throw RoutineStoreException("Could not read routine store: $documentDescription", error)
+            // A standalone load writes only when a recognized document needs migration.
+            val kind = if (error.operation == DocumentIoOperation.READ) {
+                RoutineStoreFailureKind.Read
+            } else {
+                RoutineStoreFailureKind.Migration
+            }
+            throw RoutineStoreException("Could not read routine store: $documentDescription", error, kind)
         }
     }
 
@@ -370,20 +445,33 @@ internal class JsonRoutineStore(
                     },
                     requiresMigration = true,
                 )
+                3 -> DecodedRoutineDocument(
+                    document = routineStoreJson.decodeFromString<StoredRoutineDocumentV3>(encoded).let {
+                        StoredRoutineDocument(routines = it.routines)
+                    },
+                    requiresMigration = true,
+                )
                 CURRENT_ROUTINE_STORE_FORMAT_VERSION -> DecodedRoutineDocument(
                     document = routineStoreJson.decodeFromString<StoredRoutineDocument>(encoded),
                     requiresMigration = false,
                 )
                 else -> throw RoutineStoreException(
                     "Unsupported routine store formatVersion $formatVersion: $documentDescription",
+                    kind = RoutineStoreFailureKind.UnsupportedFormat,
                 )
             }
         } catch (error: CharacterCodingException) {
-            throw RoutineStoreException("Invalid routine store UTF-8: $documentDescription", error)
+            throw RoutineStoreException(
+                "Invalid routine store UTF-8: $documentDescription", error, RoutineStoreFailureKind.InvalidDocument,
+            )
         } catch (error: SerializationException) {
-            throw RoutineStoreException("Invalid routine store JSON: $documentDescription", error)
+            throw RoutineStoreException(
+                "Invalid routine store JSON: $documentDescription", error, RoutineStoreFailureKind.InvalidDocument,
+            )
         } catch (error: IllegalArgumentException) {
-            throw RoutineStoreException("Invalid routine store: $documentDescription", error)
+            throw RoutineStoreException(
+                "Invalid routine store: $documentDescription", error, RoutineStoreFailureKind.InvalidDocument,
+            )
         }
     }
 
@@ -432,7 +520,20 @@ private data class StoredRoutineDocumentV2(
     init {
         require(formatVersion == 2)
         require(routines.distinctBy { it.id }.size == routines.size)
+        require(routines.all { it.readingLanguage == RoutineReadingLanguage.TalkBackDefault })
         require(routines.flatMap { it.steps }.all { it.image == null || it.image.source == StoredImageSource.BUNDLED })
+    }
+}
+
+@Serializable
+private data class StoredRoutineDocumentV3(
+    val formatVersion: Int,
+    val routines: List<StoredRoutine> = emptyList(),
+) {
+    init {
+        require(formatVersion == 3)
+        require(routines.distinctBy { it.id }.size == routines.size)
+        require(routines.all { it.readingLanguage == RoutineReadingLanguage.TalkBackDefault })
     }
 }
 
@@ -487,6 +588,26 @@ private val uuidPattern = Regex(
 
 private fun String.isUuidLike(): Boolean = uuidPattern.matches(this)
 
+/** Preserve step IDs and image metadata when converting a draft into the stored representation. */
+internal fun storedRoutine(
+    routineId: String,
+    title: String,
+    steps: List<RoutineStepContent>,
+    readingLanguage: RoutineReadingLanguage,
+) = StoredRoutine(
+    id = routineId,
+    title = title,
+    readingLanguage = readingLanguage,
+    steps = steps.mapIndexed { index, step ->
+        StoredRoutineStep(
+            id = step.id ?: generatedStepId(routineId, index),
+            instruction = step.instruction.trim(),
+            note = step.note?.trim(),
+            image = step.image?.normalized()?.toStoredImage(),
+        )
+    },
+)
+
 private fun generatedStepId(routineId: String, index: Int): String {
     return UUID.nameUUIDFromBytes("$routineId:step:$index".encodeToByteArray()).toString()
 }
@@ -514,6 +635,7 @@ private fun StoredRoutine.toRoutine(): Routine {
     return Routine(
         id = id,
         name = title,
+        readingLanguage = readingLanguage,
         steps = steps.map { it.toRoutineStep() },
     )
 }

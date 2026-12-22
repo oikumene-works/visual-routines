@@ -52,6 +52,21 @@ class ImageEditorStateTest {
     }
 
     @Test
+    fun removedImagesFollowTheirStepsButOnlyVisibleContentAffectsSavingAndExit() {
+        val draft = CreateRoutineDraft(steps = listOf(RoutineStepContent("Start."), RoutineStepContent("End.")))
+        val removed = listOf(
+            EditorStepImage(RoutineImageSource.IMPORTED, "unfinished"),
+            EditorStepImage(RoutineImageSource.BUNDLED, "bed-linen-remove-sheet", RoutineImageSemanticRole.INFORMATIVE, ""),
+        )
+        val steps = draft.steps.mapIndexed { i, step -> step.toEditorStep().copy(removedImage = removed[i]) }
+        val restored = requireNotNull(decodeEditorSteps(encodeEditorSteps(steps.moved(0, 1))))
+        assertEquals(removed.reversed(), restored.map { it.removedImage })
+        assertTrue(restored.all { it.canSave() && it.toRoutineStepContent().image == null })
+        assertNull(draft.exitRisk(false, draft.title, draft.readingLanguage, steps, false))
+        assertEquals(EditorExitRisk.Changes, draft.exitRisk(true, draft.title, draft.readingLanguage, restored, false))
+    }
+
+    @Test
     fun saverRestoresLegacyTextOnlyEditorState() {
         val restored = decodeEditorSteps(
             listOf(
@@ -121,7 +136,7 @@ class ImageEditorStateTest {
         )
         val restored = decodeEditorScreen(legacy) as RestorableEditorScreen.Create
 
-        assertEquals(CreateRoutineDraft("My draft", listOf(RoutineStepContent("Take the cloth."))), restored.draft)
+        assertEquals(CreateRoutineDraft("My draft", listOf(RoutineStepContent("Take the cloth.")), RoutineReadingLanguage.TalkBackDefault), restored.draft)
         assertEquals(CreateRoutineReturnDestination.ManageRoutines, restored.returnDestination)
         assertEquals(restored.routineId, java.util.UUID.fromString(restored.routineId).toString())
         assertEquals(restored, decodeEditorScreen(encodeEditorScreen(restored)))
@@ -201,8 +216,8 @@ class ImageEditorStateTest {
     @Test
     fun prefilledDraftStaysNonPersistedUntilSaveThenRestoresAllFourImages() {
         val file = Files.createTempDirectory("vr-image-editor").resolve("routines.json").toFile()
-        val repository = JsonRoutineRepository(JsonRoutineStore(file))
-        val state = VisualRoutinesState(TestSessionStore(), repository)
+        val repository = JsonRoutineRepository(JsonRoutineStore(file), PublishedExampleCatalog.all)
+        val state = testState(FakeSessionStore(), repository)
 
         state.openCreateRoutine(prefilledCreateRoutineDraft)
 
@@ -215,7 +230,7 @@ class ImageEditorStateTest {
             prefilledCreateRoutineDraft.steps[4].instruction,
         )
         assertEquals(
-            BundledImageLibrary.all.map(BundledImageAsset::assetId).toSet(),
+            BundledImageLibrary.all.map { it.assetId }.filter { it.startsWith("bed-linen-") }.toSet(),
             prefilledCreateRoutineDraft.steps.mapNotNull { it.image?.assetId }.toSet(),
         )
         assertTrue(
@@ -231,8 +246,8 @@ class ImageEditorStateTest {
             ),
         )
 
-        assertTrue(file.readText().contains("\"formatVersion\": 3"))
-        val restoredRoutine = JsonRoutineRepository(JsonRoutineStore(file))
+        assertTrue(file.readText().contains("\"formatVersion\": 4"))
+        val restoredRoutine = JsonRoutineRepository(JsonRoutineStore(file), PublishedExampleCatalog.all)
             .loadCatalog()
             .routines
             .first { it.id in state.userRoutineIds }
@@ -241,12 +256,4 @@ class ImageEditorStateTest {
             restoredRoutine.steps.map { it.image },
         )
     }
-}
-
-private class TestSessionStore : SessionStore {
-    override fun load(routines: List<Routine>): ActiveSession? = null
-
-    override fun save(session: ActiveSession) = Unit
-
-    override fun clear() = Unit
 }

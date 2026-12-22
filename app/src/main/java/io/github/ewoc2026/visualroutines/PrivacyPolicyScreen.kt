@@ -20,6 +20,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
@@ -66,6 +67,7 @@ internal fun PrivacyPolicyScreen(state: VisualRoutinesState) {
                 modifier = Modifier
                     .fillMaxSize()
                     .verticalScroll(rememberScrollState())
+                    .testTag("privacy-policy-page")
                     .semantics {
                         isTraversalGroup = true
                         paneTitle = title
@@ -88,6 +90,10 @@ internal fun PrivacyPolicyScreen(state: VisualRoutinesState) {
                 PrivacyPolicySection(
                     heading = stringResource(R.string.privacy_policy_collection_heading),
                     body = stringResource(R.string.privacy_policy_collection_body),
+                )
+                PrivacyPolicySection(
+                    heading = stringResource(R.string.privacy_policy_logging_heading),
+                    body = stringResource(R.string.privacy_policy_logging_body),
                 )
                 PrivacyPolicySection(
                     heading = stringResource(R.string.privacy_policy_transfer_heading),

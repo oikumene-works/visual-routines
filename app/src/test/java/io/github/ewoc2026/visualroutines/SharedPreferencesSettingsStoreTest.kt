@@ -21,8 +21,8 @@ class SharedPreferencesSettingsStoreTest {
     private val application get() = ApplicationProvider.getApplicationContext<VisualRoutinesApplication>()
     private val preferences get() = application.getSharedPreferences("home_settings", Context.MODE_PRIVATE)
     private fun store() = SharedPreferencesSettingsStore(application)
-    private fun freshState() = VisualRoutinesState(
-        SharedPreferencesSessionStore(application), application.routineRepository, store(),
+    private fun freshState() = testState(
+        application, application.routineRepository, store(),
     )
 
     @Test fun aFreshReadUsesDefaultsWithoutCreatingPreferences() {
@@ -57,6 +57,78 @@ class SharedPreferencesSettingsStoreTest {
         }
     }
 
+    @Test fun technicalLoggingRequiresAnExplicitBooleanTrueWithoutRewritingOlderSettings() {
+        val saved = HomeSettings(false, false, AppearanceMode.Dark, DarkThemeStyle.Black,
+            showEditingAccessGuidance = false, collapsedTips = setOf("editing"))
+        store().save(saved)
+        for (value in listOf(null, false, true, "true", 1, setOf("true"))) {
+            val editor = preferences.edit()
+            editor.putFixture("technical_error_logging_enabled", value)
+            assertTrue(editor.commit())
+            val before = preferences.all.toMap()
+            assertEquals(saved.copy(technicalErrorLoggingEnabled = value == true), freshState().homeSettings)
+            assertEquals(before, preferences.all)
+        }
+    }
+
+    @Test fun technicalLoggingChoiceSurvivesFreshStoresAndOtherSettingsChanges() {
+        val store = store()
+        store.save(store.load().copy(technicalErrorLoggingEnabled = true))
+        val state = freshState()
+        state.updateAllowRoutineEditing(false)
+        state.updateAppearanceMode(AppearanceMode.Dark)
+        state.updateTipExpanded(AppTip.Editing, false)
+        state.dismissEditingAccessGuidance(showNextTime = false)
+        assertTrue(freshState().homeSettings.technicalErrorLoggingEnabled)
+        val before = state.homeSettings
+        store.save(before.copy(technicalErrorLoggingEnabled = false))
+        assertEquals(before.copy(technicalErrorLoggingEnabled = false), freshState().homeSettings)
+    }
+
+    @Test fun existingSettingsReceiveGuidanceAndExpandedTipsWithoutRewritingPreferences() {
+        assertTrue(preferences.edit().putBoolean("allow_routine_editing", false)
+            .putBoolean("show_example_routines", false)
+            .putString("appearance_mode", "dark").putString("dark_theme_style", "black").commit())
+        val before = preferences.all.toMap()
+        val state = freshState()
+        assertTrue(state.showEditingAccessGuidance)
+        assertTrue(state.isTipExpanded(AppTip.Editing))
+        assertEquals(HomeSettings(false, false, AppearanceMode.Dark, DarkThemeStyle.Black), state.homeSettings)
+        assertEquals(before, preferences.all)
+        assertTrue(preferences.edit().putString("show_editing_access_guidance", "wrong type")
+            .putBoolean("collapsed_tips", false).commit())
+        val invalid = preferences.all.toMap()
+        assertTrue(freshState().showEditingAccessGuidance)
+        assertTrue(freshState().isTipExpanded(AppTip.Editing))
+        assertEquals(invalid, preferences.all)
+    }
+
+    @Test fun guidanceAndTipChoicesSurviveFreshStoresWithoutChangingEditingPermission() {
+        val saved = HomeSettings(false, false, AppearanceMode.Light, DarkThemeStyle.Black,
+            collapsedTips = setOf("future_tip"))
+        store().save(saved)
+        val state = freshState().apply { openSettings() }
+        state.dismissEditingAccessGuidance(showNextTime = true)
+        assertFalse(state.showEditingAccessGuidance)
+        assertEquals(saved, freshState().homeSettings)
+        assertTrue(freshState().showEditingAccessGuidance)
+        state.openEditingSettings()
+        state.backToSettings()
+        assertFalse(state.showEditingAccessGuidance)
+        state.backHome()
+        state.openSettings()
+        assertTrue(state.showEditingAccessGuidance)
+        state.dismissEditingAccessGuidance(showNextTime = false)
+        state.updateTipExpanded(AppTip.Editing, false)
+        val expected = saved.copy(showEditingAccessGuidance = false, collapsedTips = setOf("future_tip", "editing"))
+        assertEquals(expected, freshState().homeSettings)
+        assertFalse(freshState().showEditingAccessGuidance)
+        assertFalse(freshState().isTipExpanded(AppTip.Editing))
+        val restored = freshState()
+        restored.updateTipExpanded(AppTip.Editing, true)
+        assertEquals(saved.copy(showEditingAccessGuidance = false), freshState().homeSettings)
+    }
+
     @Test fun invalidFieldsDefaultIndependentlyAndReadsNeverRewriteThem() {
         val modes = listOf(null, "system", "light", "dark", "future", "", "DARK", true, 42, setOf("dark"))
         val styles = listOf(null, "standard", "black", "future", "", "BLACK", false, 42L, setOf("black"))
@@ -84,14 +156,18 @@ class SharedPreferencesSettingsStoreTest {
         state.updateShowExampleRoutines(false)
         state.updateDarkThemeStyle(DarkThemeStyle.Black)
         state.updateAppearanceMode(AppearanceMode.Light)
-        val light = preferences.all.toMap()
-        state.updateDarkThemeStyle(DarkThemeStyle.Standard)
-        assertEquals(light, preferences.all)
+        assertEquals(HomeSettings(false, true, AppearanceMode.Light, DarkThemeStyle.Black), freshState().homeSettings)
         state.updateAllowRoutineEditing(false)
-        assertEquals(HomeSettings(false, false, AppearanceMode.Light, DarkThemeStyle.Black), store().load())
+        for (style in listOf(DarkThemeStyle.Standard, DarkThemeStyle.Black)) {
+            state.updateDarkThemeStyle(style)
+            val expected = HomeSettings(false, false, AppearanceMode.Light, style)
+            assertEquals(expected, state.homeSettings)
+            assertEquals(expected, store().load())
+            assertEquals(expected, freshState().homeSettings)
+        }
         state.updateAppearanceMode(AppearanceMode.Dark)
-        state.updateShowExampleRoutines(true)
         state.updateAllowRoutineEditing(true)
+        state.updateShowExampleRoutines(true)
         assertEquals(HomeSettings(true, true, AppearanceMode.Dark, DarkThemeStyle.Black), freshState().homeSettings)
         state.updateAppearanceMode(AppearanceMode.System)
         state.updateDarkThemeStyle(DarkThemeStyle.Standard)
@@ -120,7 +196,7 @@ class SharedPreferencesSettingsStoreTest {
         val state = freshState()
         state.openHomeWithPausedSession(routineId, 2)
         val progress = state.activeSession
-        val progressPreferences = application.getSharedPreferences("active_routine", Context.MODE_PRIVATE).all.toMap()
+        val savedProgress = application.savedRuns()
         val catalog = JsonRoutineStore.appPrivateFile(application.filesDir)
         val catalogBytes = catalog.readBytes()
         val image = File(application.filesDir, "${ImportedImageStore.DIRECTORY_NAME}/$imageId.png")
@@ -129,13 +205,16 @@ class SharedPreferencesSettingsStoreTest {
         val editor = state.screen
         for (mode in AppearanceMode.entries) {
             state.updateAppearanceMode(mode)
-            state.updateDarkThemeStyle(DarkThemeStyle.Black)
-            assertEquals(editor, state.screen)
-            assertEquals(progress, state.activeSession)
-            assertEquals(progress, freshState().activeSession)
-            assertEquals(progressPreferences, application.getSharedPreferences("active_routine", Context.MODE_PRIVATE).all)
-            assertArrayEquals(catalogBytes, catalog.readBytes())
-            assertArrayEquals(imageBytes, image.readBytes())
+            for (style in DarkThemeStyle.entries) {
+                state.updateDarkThemeStyle(style)
+                assertEquals(HomeSettings(appearanceMode = mode, darkThemeStyle = style), freshState().homeSettings)
+                assertEquals(editor, state.screen)
+                assertEquals(progress, state.activeSession)
+                assertEquals(progress, freshState().activeSession)
+                assertEquals(savedProgress, application.savedRuns())
+                assertArrayEquals(catalogBytes, catalog.readBytes())
+                assertArrayEquals(imageBytes, image.readBytes())
+            }
         }
     }
 

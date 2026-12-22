@@ -1,0 +1,5 @@
+Use the app and offline guide in English or Finnish. Choose a TalkBack reading language for each personal routine.
+Pause several routines and continue each where you left off. You can now copy your own routines, too.
+Turn on completion history for individual routines and view their calendars separately or together.
+Choose from seven new images for your own steps, including keys, a wallet and a water bottle.
+Codex implemented and tested changes and wrote these notes.

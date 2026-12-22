@@ -13,6 +13,8 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.accessibility.enableAccessibilityChecks
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performScrollToKey
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -31,27 +33,32 @@ import org.junit.runner.RunWith
 @RunWith(AndroidJUnit4::class)
 class ExampleCopyAccessibilityTest {
     @get:Rule val compose = createComposeRule()
+    private val context get() = InstrumentationRegistry.getInstrumentation().targetContext
 
     @Test fun exampleChoiceHasNamedReachableActions() {
-        val state = VisualRoutinesState(ExampleCopyEmptySessionStore)
+        val state = accessibilityState(resourceExampleRepository())
         state.openManageRoutines()
         compose.enableAccessibilityChecks()
         compose.setContent {
             VisualRoutinesTheme {
                 when (state.screen) {
-                    AppScreen.ChooseExample -> ChooseExampleScreen(state)
+                    AppScreen.ChooseRoutine -> ChooseRoutineScreen(state)
                     else -> ManageRoutinesScreen(state)
                 }
             }
         }
-        compose.onNodeWithText("Create a routine from scratch").performScrollTo()
+        val fromExample = context.getString(R.string.copy_routine_action)
+        compose.onNodeWithText(context.getString(R.string.create_routine_action)).performScrollTo()
             .assertIsDisplayed().assertHasClickAction()
-        compose.onNodeWithText("Create a routine from an example").performScrollTo()
+        compose.onNodeWithText(fromExample).performScrollTo()
             .assertIsDisplayed().assertHasClickAction()
         compose.onRoot().tryPerformAccessibilityChecks()
-        compose.onNodeWithText("Create a routine from an example").performClick()
-        compose.onNodeWithText("Choose an example").assertIsDisplayed()
-        for (example in BundledRoutines.all) {
+        compose.onNodeWithText(fromExample).performClick()
+        compose.onNodeWithText(context.getString(R.string.copy_chooser_title)).assertIsDisplayed()
+        compose.onNodeWithText(context.getString(R.string.copy_chooser_guidance)).performScrollTo()
+            .assertIsDisplayed()
+        for (example in resourceExamples()) {
+            compose.onNodeWithTag("copy-sources").performScrollToKey(example.id)
             compose.onNodeWithText(example.name).performScrollTo()
                 .assertIsDisplayed().assertHasClickAction()
             compose.onRoot().tryPerformAccessibilityChecks()
@@ -63,8 +70,9 @@ class ExampleCopyAccessibilityTest {
             },
             useUnmergedTree = true,
         ).assertCountEquals(0)
-        compose.onNodeWithText("Chickpea salad bowl").performClick()
-        assertEquals("Copy of Chickpea salad bowl", (state.screen as AppScreen.CreateRoutine).draft.title)
+        val salad = context.getString(R.string.example_salad_name)
+        compose.onNodeWithText(salad).performScrollTo().performClick()
+        assertEquals("$salad (" + context.getString(R.string.routine_copy_label) + ")", (state.screen as AppScreen.CreateRoutine).draft.title)
     }
 
     /** Run one announced transition at a time; a human report is required for spoken acceptance. */
@@ -79,23 +87,26 @@ class ExampleCopyAccessibilityTest {
         ).orEmpty()
         assumeTrue("TalkBack must be enabled", services.contains("talkback", ignoreCase = true))
         val automation = instrumentation.getUiAutomation(UiAutomation.FLAG_DONT_SUPPRESS_ACCESSIBILITY_SERVICES)
-        val state = VisualRoutinesState(ExampleCopyEmptySessionStore)
-        if (transition == "chooser") state.openManageRoutines() else state.openExampleChooser()
+        val state = accessibilityState(resourceExampleRepository())
+        if (transition == "chooser") state.openManageRoutines() else state.openCopyChooser()
         compose.setContent { VisualRoutinesApp(state) }
-        val action = if (transition == "chooser") "Create a routine from an example" else "Prepare for exercise"
+        val exercise = context.getString(R.string.example_exercise_name)
+        val action = if (transition == "chooser") context.getString(R.string.copy_routine_action) else exercise
+        if (transition == "editor") compose.onNodeWithTag("copy-sources").performScrollToKey("prepare-for-exercise")
         compose.onNodeWithText(action).performScrollTo().assertIsDisplayed()
         // Let initial window speech settle before deliberately focusing the action.
         Thread.sleep(5_000)
-        val node = focus(automation, action, clickable = true)
+        val node = focus(automation, if (transition == "chooser") context.getString(R.string.copy_routine_accessible)
+            else action, clickable = true)
         Thread.sleep(5_000)
         assertTrue("Could not activate $action", node.performAction(AccessibilityNodeInfo.ACTION_CLICK))
-        compose.onNodeWithText(if (transition == "chooser") "Choose an example" else "Create routine")
-            .assertIsDisplayed()
+        val title = if (transition == "chooser") R.string.copy_chooser_title else R.string.create_routine_title
+        compose.onNodeWithText(context.getString(title)).assertIsDisplayed()
         Thread.sleep(7_000)
         if (transition == "editor") {
-            focus(automation, "Copy of Prepare for exercise")
+            focus(automation, (state.screen as AppScreen.CreateRoutine).draft.title)
             Thread.sleep(5_000)
-            focus(automation, "Change into workout clothes.")
+            focus(automation, context.getString(R.string.example_exercise_change_clothes))
             Thread.sleep(5_000)
         }
     }
@@ -137,10 +148,4 @@ private fun AccessibilityNodeInfo.descendants(): List<AccessibilityNodeInfo> = b
         add(node)
         repeat(node.childCount) { node.getChild(it)?.let(pending::addLast) }
     }
-}
-
-private object ExampleCopyEmptySessionStore : SessionStore {
-    override fun load(routines: List<Routine>): ActiveSession? = null
-    override fun save(session: ActiveSession) = Unit
-    override fun clear() = Unit
 }

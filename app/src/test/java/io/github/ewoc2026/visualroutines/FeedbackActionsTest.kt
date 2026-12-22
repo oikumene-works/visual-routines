@@ -14,13 +14,18 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [23])
 class FeedbackActionsTest {
-    @Test fun draftContainsOnlyPublicRecipientAndSubject() {
-        val intent = feedbackEmailIntent()
+    @Test fun draftContainsOnlyPublicRecipientAndSubject() = checkDraft("Visual Routines feedback")
+
+    @Test @Config(qualifiers = "fi")
+    fun finnishDraftContainsOnlyPublicRecipientAndSubject() = checkDraft("Visual Routines – palaute")
+
+    private fun checkDraft(subject: String) {
+        val intent = feedbackEmailIntent(ApplicationProvider.getApplicationContext())
         assertEquals(Intent.ACTION_SENDTO, intent.action)
         assertEquals("mailto", intent.data!!.scheme)
         assertEquals(FEEDBACK_EMAIL, intent.data!!.schemeSpecificPart)
         assertEquals(setOf(Intent.EXTRA_SUBJECT), intent.extras!!.keySet())
-        assertEquals("Visual Routines feedback", intent.getStringExtra(Intent.EXTRA_SUBJECT))
+        assertEquals(subject, intent.getStringExtra(Intent.EXTRA_SUBJECT))
         assertNull(intent.clipData)
         assertEquals(0, intent.flags)
     }

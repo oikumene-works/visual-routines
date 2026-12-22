@@ -2,6 +2,43 @@
 
 All notable user-visible changes are recorded here.
 
+## 1.0.0
+
+### Routines and history
+
+- Pause several routines and continue each from its own saved step with
+  the done and skipped marks intact. Paused routines appear first on Home.
+- Turn on completion history for individual routines. Recording is off by
+  default. Keep entries for 30, 90 or 365 days or until you delete the
+  history. You can retry pending completions from Home.
+- See recorded dates, monthly totals and consecutive days in a routine's
+  calendar. On Home, select the clock with an arrow to open the combined
+  calendar. Select a day to see which routines you completed.
+- Copy a personal routine as well as an example. The copy starts with its
+  own history turned off. Progress and recorded completions stay with the
+  original.
+- Give personal routines distinct names. If several share a name after
+  an update, compare their steps and rename them or let the app number
+  them. Each keeps its own progress and history.
+- Choose from seven new images for your own steps, including keys, a wallet
+  and a water bottle. You can restore a removed image before saving.
+
+### Languages, accessibility and help
+
+- Use the interface, examples and offline guide in [Finnish](docs/guide/fi.md)
+  or [English](docs/guide/en.md). A paused example keeps its original
+  instructions if you change the app language.
+- Choose a TalkBack reading language for each personal routine. The app
+  uses it for the step instructions, notes and built-in image descriptions.
+- Hear clearer TalkBack announcements for step positions, image actions
+  and the number of routines available to copy.
+- Check whether a save succeeded and retry when needed. Optional technical
+  error logging is off by default.
+
+Codex implemented and tested changes and wrote these notes. The maintainer
+made product decisions and listened to selected TalkBack trials. See
+[how the TalkBack checks worked](README.md#how-we-checked-talkback-for-100).
+
 ## 0.3.0 - 2026-11-19
 
 ### Added

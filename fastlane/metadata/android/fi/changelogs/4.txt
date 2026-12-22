@@ -1,0 +1,5 @@
+Käytä sovellusta ja käyttöohjetta suomeksi tai englanniksi. Valitse jokaiselle omalle rutiinillesi lukukieli TalkBackia varten.
+Keskeytä useita rutiineja ja jatka kutakin siitä, mihin jäit. Nyt voit kopioida myös omia rutiinejasi.
+Valitse, minkä rutiinien suoritukset tallennat. Katso yhden tai kaikkien rutiinien kalenteria.
+Voit valita omiin askeliisi seitsemästä uudesta kuvasta esimerkiksi avaimet, lompakon tai juomapullon.
+Codex toteutti ja testasi muutoksia ja kirjoitti tämän tekstin.

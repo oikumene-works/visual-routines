@@ -5,7 +5,9 @@ set -euo pipefail
 PROJECT_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 APK="$PROJECT_ROOT/app/build/outputs/apk/release/app-release-unsigned.apk"
 AAB="$PROJECT_ROOT/app/build/outputs/bundle/release/app-release.aab"
-EXPECTED_PERMISSION="io.github.ewoc2026.visualroutines.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+# WorkManager reschedules local history expiry after reboot.
+EXPECTED_PERMISSIONS="android.permission.RECEIVE_BOOT_COMPLETED
+io.github.ewoc2026.visualroutines.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
 
 fail() {
   printf 'Release baseline audit failed: %s\n' "$1" >&2
@@ -215,6 +217,9 @@ legacy_disabled_with_device_storage = collections.Counter(
 device_transfer_includes = collections.Counter(
     [
         ("include", (("domain", "file"), ("path", "routines.json"))),
+        ("include", (("domain", "file"), ("path", "progress.json"))),
+        ("include", (("domain", "file"), ("path", "recording.json"))),
+        ("include", (("domain", "file"), ("path", "history.json"))),
         ("include", (("domain", "file"), ("path", "user_images/"))),
         ("include", (("domain", "sharedpref"), ("path", "active_routine.xml"))),
         ("include", (("domain", "sharedpref"), ("path", "home_settings.xml"))),
@@ -307,7 +312,7 @@ fi
 
 APKANALYZER="$(find_sdk_tool apkanalyzer)"
 APKSIG_JAR="$(find_apksig_jar)"
-PERMISSIONS="$("$APKANALYZER" manifest permissions "$APK")"
+PERMISSIONS="$("$APKANALYZER" manifest permissions "$APK" | LC_ALL=C sort)"
 MANIFEST="$("$APKANALYZER" manifest print "$APK")"
 SOURCE_MANIFEST="$(<"$PROJECT_ROOT/app/src/main/AndroidManifest.xml")"
 BACKUP_RULES_API_23="$(read_packaged_xml_resource backup_rules default)"
@@ -315,9 +320,9 @@ BACKUP_RULES_API_24="$(read_packaged_xml_resource backup_rules v24)"
 BACKUP_RULES_API_28="$(read_packaged_xml_resource backup_rules v28)"
 DATA_EXTRACTION_RULES="$(read_packaged_xml_resource data_extraction_rules default)"
 
-[[ "$PERMISSIONS" == "$EXPECTED_PERMISSION" ]] || {
-  printf 'Expected permission:\n%s\nActual permissions:\n%s\n' \
-    "$EXPECTED_PERMISSION" "$PERMISSIONS" >&2
+[[ "$PERMISSIONS" == "$EXPECTED_PERMISSIONS" ]] || {
+  printf 'Expected permissions:\n%s\nActual permissions:\n%s\n' \
+    "$EXPECTED_PERMISSIONS" "$PERMISSIONS" >&2
   fail "release permissions changed"
 }
 

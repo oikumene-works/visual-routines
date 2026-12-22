@@ -10,6 +10,17 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
+
+/** Shared warning icon and border accent, with a separate neutral fill. */
+internal data class ErrorNoticeColors(val accent: Color, val fill: Color)
+
+internal val ColorScheme.errorNotice: ErrorNoticeColors
+    get() = if (surface.luminance() > 0.5f) {
+        ErrorNoticeColors(accent = Color(0xFF9C3228), fill = Color(0xFFF1F3F5))
+    } else {
+        ErrorNoticeColors(accent = Color(0xFFEF6B45), fill = Color(0xFF282B30))
+    }
 
 private val LightColors = lightColorScheme(
     primary = Color(0xFF176B63),

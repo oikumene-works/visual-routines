@@ -1,0 +1,27 @@
+Visual Routines on maksuton avoimen lähdekoodin sovellus Androidille. Voit kirjoittaa ohjeet vaikkapa aamutoimiin ja lisätä niihin omia valokuvia.
+
+Mitä tarvitset mukaan, kun lähdet kotoa? Ensimmäinen ohje voi olla ”Ota puhelin mukaan.” Kun olet ottanut puhelimen, siirry seuraavaan askeleeseen ”Ota avaimet mukaan.” Ohjeen alle voit lisätä tarkennuksen ”Kotiavain ja pyörän avain.”
+
+Visual Routines näyttää yhden askeleen kerrallaan. Voit merkitä askeleen tehdyksi, ohittaa sen tai palata edelliseen askeleeseen. Voit keskeyttää useita rutiineja ja jatkaa kutakin siitä, mihin jäit.
+
+Kirjoita omat ohjeet tai kopioi rutiini ja muokkaa siitä itsellesi sopiva. Kokeile kuvitettua esimerkkirutiinia ”Liinavaatteiden vaihto”. Voit lisätä askeleeseen tarkennuksen ja kuvan. Sovelluksessa on valmiita kuvia esimerkiksi avaimista ja puhelimesta. Voit myös valita kuvan omalta laitteeltasi.
+
+Haluatko pitää kirjaa esimerkiksi koiran ulkoilutuksista? Suoritusten tallennus on aluksi pois päältä, mutta voit ottaa sen käyttöön jokaiselle rutiinille erikseen. Jos teet rutiinin loppuun ilman tallennusta, et voi lisätä sen suoritusta historiaan jälkikäteen. Näet kirjatut suoritukset rutiinin omassa kalenterissa ja kaikkien rutiinien yhteisessä kalenterissa. Valitset itse, kuinka kauan tietoja säilytetään.
+
+Sovellus ja sen käyttöohje toimivat suomeksi ja englanniksi myös ilman verkkoyhteyttä. TalkBackia varten voit valita askelohjeiden lukukielen jokaiselle omalle rutiinillesi erikseen. Kuviin voit lisätä kuvaukset ruudunlukijalle. Sovellus tukee suurta tekstiä sekä vaaleaa ja tummaa teemaa.
+
+Visual Routines tallentaa rutiinisi, jatkamiskohdat ja suoritushistorian omalle laitteellesi. Kun lisäät oman kuvan, sovellus tallentaa siitä kopion ja jättää alkuperäisen ennalleen. Et tarvitse käyttäjätiliä. Sovelluksella ei ole lupaa käyttää internetiä. Siinä ei ole mainoksia, analytiikkaa eikä käyttäjien seurantaa.
+
+Visual Routinesin tietoja ei varmuuskopioida pilveen. Sovelluksessa ei ole omaa vienti- tai tuontitoimintoa. Jos molemmat laitteet tukevat Androidin tiedonsiirtoa, myös Visual Routinesin tiedot voivat siirtyä uuteen laitteeseen. Sovellus voi kuitenkin siirtyä ilman tietojasi, joten tarkista uudella laitteella, että ne ovat tallella. Tee tämä ennen kuin tyhjennät vanhan laitteen tai poistat siitä sovelluksen.
+
+Version 1.0.0 suomenkielinen käyttöohje
+https://github.com/oikumene-works/visual-routines/blob/v1.0.0/docs/guide/fi.md
+
+Jos et voi avata ohjetta suoraan, valitse F-Droidissa sovelluksen lähdekoodilinkki (englanniksi Source Code). Avaa GitHubissa README-tiedoston alusta ”Käyttöohje suomeksi”.
+
+Visual Routinesin projektisivu
+https://oikumene.works/fi/projektit/visual-routines/
+
+Sovelluksen ylläpitäjä ja Codex suunnittelivat Visual Routinesin yhdessä. Codex toteutti sovelluksen sekä suunnitteli ja suoritti testejä. Ylläpitäjä osallistui testaukseen ja teki lopulliset päätökset.
+
+ChatGPT laati lyhyen kuvauksen. Ylläpitäjä ja Codex kirjoittivat pitkän kuvauksen yhdessä.

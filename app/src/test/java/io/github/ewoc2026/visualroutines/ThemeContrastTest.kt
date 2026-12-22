@@ -5,6 +5,7 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.core.graphics.ColorUtils
 import io.github.ewoc2026.visualroutines.ui.theme.ThemePalette
 import io.github.ewoc2026.visualroutines.ui.theme.colorsForPalette
+import io.github.ewoc2026.visualroutines.ui.theme.errorNotice
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -15,6 +16,21 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35])
 class ThemeContrastTest {
+    @Test fun imageHintAndFailureRemainLegibleOnEveryPalette() {
+        for (palette in ThemePalette.entries) {
+            val colors = colorsForPalette(palette)
+            val notice = colors.errorNotice
+            fun check(foreground: Color, background: Color, min: Double) {
+                val ratio = ColorUtils.calculateContrast(foreground.toArgb(), background.toArgb())
+                assertTrue("$palette contrast $ratio below $min", ratio >= min)
+            }
+            check(colors.onSurfaceVariant, colors.surface, 4.5)
+            check(colors.onSurface, notice.fill, 4.5)
+            check(notice.accent, notice.fill, 3.0)
+            check(notice.accent, colors.surface, 3.0)
+        }
+    }
+
     @Test fun blackTextAndControlBoundariesHaveSufficientContrast() {
         val colors = colorsForPalette(ThemePalette.Black)
         fun contrast(label: String, foreground: Color, background: Color, minimum: Double = 4.5) {

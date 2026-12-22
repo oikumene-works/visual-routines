@@ -15,8 +15,8 @@ android {
         applicationId = "io.github.ewoc2026.visualroutines"
         minSdk = 23
         targetSdk = 36
-        versionCode = 3
-        versionName = "0.3.0"
+        versionCode = 4
+        versionName = "1.0.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
@@ -29,6 +29,8 @@ android {
         val localMavenRepository = System.getProperty("maven.repo.local")
             ?: file("${System.getProperty("user.home")}/.m2/repository").absolutePath
         unitTests.all {
+            // The language checks also load the Android 12L and 13 Robolectric runtimes.
+            it.maxHeapSize = "1g"
             // Robolectric hard-codes its download lock under user.home. Give
             // the test worker a writable home while preserving the host cache.
             it.systemProperties["maven.repo.local"] = localMavenRepository
@@ -63,7 +65,9 @@ dependencies {
     implementation(libs.androidx.exifinterface)
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.lifecycle.viewmodel.ktx)
+    implementation(libs.androidx.work.runtime)
     implementation(libs.androidx.activity.compose)
+    implementation(libs.androidx.appcompat)
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.compose.ui)
     implementation(libs.androidx.compose.ui.tooling.preview)
@@ -73,6 +77,7 @@ dependencies {
     implementation(libs.kotlinx.serialization.json)
 
     testImplementation(libs.junit)
+    testImplementation(libs.androidx.work.testing)
     testImplementation(libs.androidx.test.ext.junit)
     testImplementation(platform(libs.androidx.compose.bom))
     testImplementation(libs.androidx.compose.ui.test.junit4)

@@ -8,7 +8,12 @@ internal data class EditorStep(
     val instruction: String,
     val note: String? = null,
     val image: EditorStepImage? = null,
-)
+    val removedImage: EditorStepImage? = null,
+) {
+    init {
+        require(image == null || removedImage == null)
+    }
+}
 
 internal data class EditorStepImage(
     val source: RoutineImageSource,
@@ -16,6 +21,36 @@ internal data class EditorStepImage(
     val semanticRole: RoutineImageSemanticRole? = null,
     val descriptionOverride: String? = null,
 )
+
+internal enum class EditorExitRisk { NewRoutine, OneInstruction, Changes, UnconfirmedSave }
+
+/** Compare the current form with the opening draft, including incomplete images that cannot be saved yet. */
+internal fun CreateRoutineDraft.exitRisk(
+    existing: Boolean,
+    currentTitle: String,
+    currentLanguage: RoutineReadingLanguage,
+    currentSteps: List<EditorStep>,
+    saveUnconfirmed: Boolean,
+): EditorExitRisk? {
+    // Even restoring the opening values cannot undo an earlier write that may have reached disk.
+    if (saveUnconfirmed) return EditorExitRisk.UnconfirmedSave
+    val generalRisk = if (existing) EditorExitRisk.Changes else EditorExitRisk.NewRoutine
+    if (currentTitle != title || currentLanguage != readingLanguage || currentSteps.size != steps.size) {
+        return generalRisk
+    }
+
+    var changedInstructions = 0
+    for (index in steps.indices) {
+        // A pending restore is editor history, not a change to the saved step.
+        val current = currentSteps[index].copy(removedImage = null)
+        // A blank draft gets a row ID on opening. Compare visible content in order, not generated IDs.
+        val original = steps[index].copy(id = current.id).toEditorStep()
+        if (current == original) continue
+        if (!existing || current.copy(instruction = original.instruction) != original) return generalRisk
+        if (++changedInstructions > 1) return generalRisk
+    }
+    return if (changedInstructions == 1) EditorExitRisk.OneInstruction else null
+}
 
 internal sealed interface RestorableEditorScreen {
     val draft: CreateRoutineDraft
@@ -34,7 +69,10 @@ internal sealed interface RestorableEditorScreen {
 
 private const val EDITOR_STEPS_SAVER_VERSION = "editor-steps-v2"
 private const val EDITOR_STEP_SAVED_FIELD_COUNT = 10
-private const val EDITOR_SCREEN_SAVER_VERSION = "editor-screen-v2"
+// Reuse the optional image slot. Older savers read a removed image as absent.
+private const val REMOVED_IMAGE = "removed"
+private const val EDITOR_SCREEN_SAVER_VERSION = "editor-screen-v3"
+private const val PREVIOUS_EDITOR_SCREEN_SAVER_VERSION = "editor-screen-v2"
 private const val LEGACY_EDITOR_SCREEN_SAVER_VERSION = "editor-screen-v1"
 private const val ROUTINE_STEP_CONTENT_SAVED_FIELD_COUNT = 11
 private const val CREATE_EDITOR_SCREEN = "create"
@@ -58,12 +96,17 @@ internal fun encodeEditorSteps(editorSteps: List<EditorStep>): List<String> {
             add(step.instruction)
             add(if (step.note == null) "0" else "1")
             add(step.note.orEmpty())
-            add(if (step.image == null) "0" else "1")
-            add(step.image?.source?.name.orEmpty())
-            add(step.image?.assetId.orEmpty())
-            add(step.image?.semanticRole?.name.orEmpty())
-            add(if (step.image?.descriptionOverride == null) "0" else "1")
-            add(step.image?.descriptionOverride.orEmpty())
+            val image = step.image ?: step.removedImage
+            add(when {
+                step.removedImage != null -> REMOVED_IMAGE
+                image != null -> "1"
+                else -> "0"
+            })
+            add(image?.source?.name.orEmpty())
+            add(image?.assetId.orEmpty())
+            add(image?.semanticRole?.name.orEmpty())
+            add(if (image?.descriptionOverride == null) "0" else "1")
+            add(image?.descriptionOverride.orEmpty())
         }
     }
 }
@@ -84,24 +127,23 @@ internal fun decodeEditorSteps(savedSteps: List<String>): List<EditorStep>? {
     val fields = savedSteps.drop(1)
     if (fields.size % EDITOR_STEP_SAVED_FIELD_COUNT != 0) return null
     return fields.chunked(EDITOR_STEP_SAVED_FIELD_COUNT).map { values ->
-        val imageSource = values[5]
-        val semanticRole = values[7]
+        val image = when (values[4]) {
+            "0" -> null
+            "1", REMOVED_IMAGE -> EditorStepImage(
+                source = enumValueOrNull<RoutineImageSource>(values[5]) ?: return null,
+                assetId = values[6],
+                semanticRole = values[7].takeIf { it.isNotEmpty() }
+                    ?.let { enumValueOrNull<RoutineImageSemanticRole>(it) ?: return null },
+                descriptionOverride = values[9].takeIf { values[8] == "1" },
+            )
+            else -> return null
+        }
         EditorStep(
             id = values[0],
             instruction = values[1],
             note = values[3].takeIf { values[2] == "1" },
-            image = if (values[4] == "1") {
-                EditorStepImage(
-                    source = enumValueOrNull<RoutineImageSource>(imageSource) ?: return null,
-                    assetId = values[6],
-                    semanticRole = semanticRole
-                        .takeIf { it.isNotEmpty() }
-                        ?.let { enumValueOrNull<RoutineImageSemanticRole>(it) ?: return null },
-                    descriptionOverride = values[9].takeIf { values[8] == "1" },
-                )
-            } else {
-                null
-            },
+            image = image.takeIf { values[4] == "1" },
+            removedImage = image.takeIf { values[4] == REMOVED_IMAGE },
         )
     }
 }
@@ -123,6 +165,7 @@ internal fun encodeEditorScreen(screen: RestorableEditorScreen): List<String> {
             }
         }
         add(screen.draft.title)
+        add(screen.draft.readingLanguage.name)
         screen.draft.steps.forEach { step ->
             add(if (step.id == null) "0" else "1")
             add(step.id.orEmpty())
@@ -142,8 +185,12 @@ internal fun encodeEditorScreen(screen: RestorableEditorScreen): List<String> {
 internal fun decodeEditorScreen(savedScreen: List<String>): RestorableEditorScreen? {
     if (savedScreen.size < 5) return null
     val legacy = savedScreen[0] == LEGACY_EDITOR_SCREEN_SAVER_VERSION
-    if (!legacy && savedScreen[0] != EDITOR_SCREEN_SAVER_VERSION) return null
-    val fields = savedScreen.drop(5)
+    val current = savedScreen[0] == EDITOR_SCREEN_SAVER_VERSION
+    if (!legacy && !current && savedScreen[0] != PREVIOUS_EDITOR_SCREEN_SAVER_VERSION) return null
+    val readingLanguage = if (current) savedScreen.getOrNull(5)?.let {
+        enumValueOrNull<RoutineReadingLanguage>(it)
+    } ?: return null else RoutineReadingLanguage.TalkBackDefault
+    val fields = savedScreen.drop(if (current) 6 else 5)
     if (
         fields.isEmpty() ||
         fields.size % ROUTINE_STEP_CONTENT_SAVED_FIELD_COUNT != 0
@@ -173,6 +220,7 @@ internal fun decodeEditorScreen(savedScreen: List<String>): RestorableEditorScre
     val draft = CreateRoutineDraft(
         title = savedScreen[4],
         steps = steps,
+        readingLanguage = readingLanguage,
     )
     return when (savedScreen[1]) {
         CREATE_EDITOR_SCREEN -> RestorableEditorScreen.Create(

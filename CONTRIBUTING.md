@@ -8,6 +8,13 @@ status is recorded in [README.md](README.md). A contribution may be useful even
 when it is not merged, but review, acceptance, response time, and a future
 release are not promised.
 
+## Translations
+
+You can send a single translation in plain text and skip the build and
+test commands below. Codex wrote [Translate Visual Routines](TRANSLATING.md)
+to show how to find the words in context, send a suggestion and understand
+which checks the maintainer and Codex handle.
+
 ## Before Opening Work
 
 - Read the product boundary in [README.md](README.md).
@@ -30,8 +37,8 @@ project decision.
 
 Visible step text must remain complete without an image, color, or sound.
 Interactive changes should preserve large-text scrolling, clear semantics,
-stable focus behavior, and predictable phone/tablet layouts. Automated
-accessibility checks support but do not replace human screen-reader listening.
+stable focus behavior, and predictable phone/tablet layouts. Use both
+automated checks and TalkBack audio from a device to assess spoken feedback.
 
 Routine text should be short, concrete, calm, and non-judgmental. The project
 does not make medical, therapeutic, safety, or productivity claims.

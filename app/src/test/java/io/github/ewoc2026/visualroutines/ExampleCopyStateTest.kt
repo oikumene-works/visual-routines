@@ -29,8 +29,8 @@ class ExampleCopyStateTest {
     )
     private val file by lazy { File(temporaryFolder.root, "routines.json") }
     private fun repository() = JsonRoutineRepository(JsonRoutineStore(file), listOf(example))
-    private val sessions = CopySessionStore()
-    private fun state() = VisualRoutinesState(sessions, repository())
+    private val sessions = FakeSessionStore()
+    private fun state() = testState(sessions, repository())
 
     @Test fun savedCopyKeepsContentButHasFreshIdentitiesAndPreservesActiveExample() {
         val state = state()
@@ -38,7 +38,7 @@ class ExampleCopyStateTest {
         state.done()
         state.confirmPause()
         val progress = state.activeSession
-        state.openExampleCopy(example.id, "Copy of ${example.name}")
+        state.openRoutineCopy(example.id)
         val draft = (state.screen as AppScreen.CreateRoutine).draft
         assertFalse(file.exists())
         assertTrue(draft.steps.none { step -> example.steps.any { it.id == step.id } })
@@ -64,9 +64,8 @@ class ExampleCopyStateTest {
         assertEquals(example, edited.routine(example.id))
         assertEquals(progress, edited.activeSession)
         edited.startRoutine(copy.id)
-        assertEquals(AppDialog.Replace(copy.id), edited.dialog)
-        assertEquals(progress, edited.activeSession)
-        edited.confirmReplacement(copy.id)
+        assertNull(edited.dialog)
+        assertEquals(progress, edited.progress.runs[example.id]?.session)
         assertEquals(copy.id, edited.activeSession?.routineId)
         assertEquals(copy.steps.first().id, edited.activeSession?.currentStepId)
         repeat(copy.steps.size) { edited.done() }
@@ -75,15 +74,15 @@ class ExampleCopyStateTest {
 
     @Test fun cancelCreatesNothingAndRepeatedCopiesAreIndependent() {
         val state = state()
-        state.openExampleChooser()
-        state.openExampleCopy(example.id, "First draft")
+        state.openCopyChooser()
+        state.openRoutineCopy(example.id)
         val cancelled = (state.screen as AppScreen.CreateRoutine).draft
         state.cancelCreateRoutine()
-        assertEquals(AppScreen.ManageRoutines, state.screen)
+        assertEquals(AppScreen.ChooseRoutine, state.screen)
         assertFalse(file.exists())
         assertTrue(state().userRoutineIds.isEmpty())
-        repeat(2) { index ->
-            state.openExampleCopy(example.id, "Copy $index")
+        repeat(2) {
+            state.openRoutineCopy(example.id)
             val draft = (state.screen as AppScreen.CreateRoutine).draft
             assertTrue(draft.steps.none { step -> cancelled.steps.any { it.id == step.id } })
             assertTrue(state.createRoutine(draft.title, draft.steps))
@@ -99,33 +98,27 @@ class ExampleCopyStateTest {
         assertTrue(state.homeRoutines.isEmpty())
         assertEquals(listOf(example), state.exampleRoutines)
         state.updateAllowRoutineEditing(false)
-        state.openExampleChooser()
-        state.openExampleCopy(example.id, "Blocked")
+        state.openCopyChooser()
+        state.openRoutineCopy(example.id)
         assertEquals(AppScreen.Home, state.screen)
         assertFalse(file.exists())
         state.updateAllowRoutineEditing(true)
-        state.openExampleCopy(example.id, "Draft")
+        state.openRoutineCopy(example.id)
         val draft = (state.screen as AppScreen.CreateRoutine).draft
         state.updateAllowRoutineEditing(false)
         assertFalse(state.createRoutine(draft.title, draft.steps))
         assertFalse(file.exists())
     }
 
-    @Test fun personalAndUnknownRoutinesCannotEnterExampleCopyPath() {
+    @Test fun sharedChooserAcceptsAPersonalIdButNeverAnUnknownId() {
         val state = state()
         state.createRoutine("Personal", listOf(RoutineStepContent("Do something.")))
-        state.openExampleChooser()
-        state.openExampleCopy(state.userRoutineIds.single(), "Not an example")
-        assertEquals(AppScreen.ChooseExample, state.screen)
-        state.openExampleCopy("missing", "Missing")
-        assertEquals(AppScreen.ChooseExample, state.screen)
+        state.openCopyChooser()
+        state.openRoutineCopy(state.userRoutineIds.single())
+        assertEquals("Personal (copy)", (state.screen as AppScreen.CreateRoutine).draft.title)
+        state.cancelCreateRoutine()
+        state.openRoutineCopy("missing")
+        assertEquals(AppScreen.ChooseRoutine, state.screen)
         assertEquals(listOf(example), state.exampleRoutines)
     }
-}
-
-private class CopySessionStore : SessionStore {
-    var saved: ActiveSession? = null
-    override fun load(routines: List<Routine>) = saved
-    override fun save(session: ActiveSession) { saved = session }
-    override fun clear() { saved = null }
 }

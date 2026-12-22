@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="finish_check_needed">Suoritushistoriaa ei nyt voitu lukea.\n\nSiksi ei selvinnyt, onko suoritus vielä kesken vai jo päättynyt.</string>
+    <string name="finish_check_failed">Suoritushistoriaa ei vieläkään voitu lukea.\n\nSiksi ei selvinnyt, onko suoritus kesken vai jo päättynyt.\n\nVoit käyttää muita rutiineja ja yrittää myöhemmin uudelleen.</string>
+    <string name="finish_check_retry_named">%1$s. Rutiini %2$s</string>
+    <!-- Sentence openings in Calendar.DAY_OF_WEEK order. -->
+    <string-array name="finish_check_weekdays">
+        <item>Sunnuntain</item>
+        <item>Maanantain</item>
+        <item>Tiistain</item>
+        <item>Keskiviikon</item>
+        <item>Torstain</item>
+        <item>Perjantain</item>
+        <item>Lauantain</item>
+    </string-array>
+    <string name="finish_check_date">%1$s tehty</string>
+    <string name="finish_check_recorded">%1$s suoritus on jo kirjattu. Voit aloittaa uuden suorituksen.</string>
+    <string name="finish_check_pending">%1$s suoritus odottaa kirjaamista. Voit aloittaa uuden suorituksen.</string>
+    <string name="pending_record_scope">Mitä odottavia suorituksia yritetään kirjata?</string>
+    <string name="pending_scope_all">Kaikkien rutiinien</string>
+    <string name="pending_scope_one">Yksittäisen rutiinin</string>
+    <string name="pending_all">Kaikki rutiinit</string>
+    <string name="pending_selector">Valitse kirjattava rutiini</string>
+    <plurals name="pending_start_selected">
+        <item quantity="one">Yritä kirjata rutiinin suoritus</item>
+        <item quantity="other">Yritä kirjata rutiinin suoritukset</item>
+    </plurals>
+    <string name="pending_total">Kirjaamista odottavia suorituksia: %1$d</string>
+    <string name="pending_completion_date">Suorituspäivä</string>
+    <!-- Standalone weekday names in Calendar.DAY_OF_WEEK order, starting with Sunday. -->
+    <string-array name="pending_weekdays">
+        <item>sunnuntai</item>
+        <item>maanantai</item>
+        <item>tiistai</item>
+        <item>keskiviikko</item>
+        <item>torstai</item>
+        <item>perjantai</item>
+        <item>lauantai</item>
+    </string-array>
+    <string name="pending_routines">Rutiineja: %1$d</string>
+    <string name="pending_recording">Suorituksia kirjataan historiaan…</string>
+    <plurals name="pending_preservation">
+        <item quantity="one">Suorituksen tiedot säilyvät rutiinin säilytysajan loppuun asti. Voit yrittää kirjaamista myöhemmin.</item>
+        <item quantity="other">Odottamaan jääneet suoritukset säilyvät rutiininsa säilytysajan loppuun asti. Voit yrittää niiden kirjaamista myöhemmin.</item>
+    </plurals>
+    <string name="pending_success_one">Suoritus on nyt kirjattu historiaan.</string>
+    <string name="pending_success_selected">Kaikki tämän rutiinin odottaneet suoritukset (%1$d) on nyt kirjattu historiaan.</string>
+    <string name="pending_success_all">Kaikki odottaneet suoritukset (%1$d) on nyt kirjattu historiaan.</string>
+    <string name="pending_retry_all">Yritä odottavien kirjaamista uudelleen</string>
+    <string name="pending_pick_one">Valitse yksi rutiini listalta</string>
+    <plurals name="pending_no_success">
+        <item quantity="one">Suorituksen kirjaaminen historiaan ei nyt onnistunut.</item>
+        <item quantity="other">Yhtään suoritusta ei saatu kirjattua historiaan.</item>
+    </plurals>
+    <plurals name="pending_unknown">
+        <item quantity="one">Ei voitu varmistaa, onko suoritus kirjattu historiaan.</item>
+        <item quantity="other">Ei voitu varmistaa, mitkä suoritukset kirjattiin historiaan.</item>
+    </plurals>
+    <string name="pending_check">Tarkista kirjaamisen tulos</string>
+    <string name="pending_changed">Kirjaamista odottavat suoritukset ovat muuttuneet. Tarkista tilanne etusivulta.</string>
+    <string name="pending_unavailable_name">Rutiinin nimi ei ole saatavilla</string>
+    <plurals name="pending_delete_entry">
+        <item quantity="one">Poista kirjaamista odottava suoritus</item>
+        <item quantity="other">Poista kirjaamista odottavia suorituksia</item>
+    </plurals>
+    <string name="pending_delete_scope">Mitkä kirjaamista odottavat suoritukset poistetaan?</string>
+    <string name="pending_delete_selector">Valitse rutiini</string>
+    <plurals name="pending_delete_selected">
+        <item quantity="one">Poistetaanko tämän rutiinin kirjaamista odottava suoritus?</item>
+        <item quantity="other">Poistetaanko tämän rutiinin kirjaamista odottavat suoritukset?</item>
+    </plurals>
+    <string name="pending_delete_all">Poistetaanko kaikki kirjaamista odottavat suoritukset?</string>
+    <string name="pending_unchanged">Historiaan tallennetut suoritukset säilyvät ennallaan.</string>
+    <string name="pending_cancel_delete">Älä poista</string>
+    <plurals name="pending_confirm_delete">
+        <item quantity="one">Poista kirjaamista odottava suoritus</item>
+        <item quantity="other">Poista kirjaamista odottavat suoritukset</item>
+    </plurals>
+    <string name="pending_deleted_all">Kaikki kirjaamista odottaneet suoritukset (%1$d) on poistettu.</string>
+    <plurals name="pending_delete_failure">
+        <item quantity="one">Kirjaamista odottavan suorituksen poisto ei onnistunut.\n\nSuoritusta ei ole poistettu.</item>
+        <item quantity="other">Kirjaamista odottavien suoritusten poisto ei onnistunut.\n\nSuorituksia ei ole poistettu.</item>
+    </plurals>
+    <string name="pending_delete_unknown">Poiston tulosta ei nyt voitu varmistaa.</string>
+    <string name="pending_check_delete">Tarkista poiston tulos</string>
+    <plurals name="pending_deleting">
+        <item quantity="one">Kirjaamista odottavaa suoritusta poistetaan…</item>
+        <item quantity="other">Kirjaamista odottavia suorituksia poistetaan…</item>
+    </plurals>
+    <string name="pending_checking">Tulosta tarkistetaan…</string>
+    <plurals name="pending_short">
+        <item quantity="one">%1$d odottava suoritus</item>
+        <item quantity="other">%1$d odottavaa suoritusta</item>
+    </plurals>
+    <plurals name="pending_start">
+        <item quantity="one">Yritä kirjata suoritus</item>
+        <item quantity="other">Yritä kirjata suoritukset</item>
+    </plurals>
+    <plurals name="pending_retry_selected">
+        <item quantity="one">Yritä kirjata odottava suoritus</item>
+        <item quantity="other">Yritä kirjata odottavat suoritukset</item>
+    </plurals>
+    <plurals name="pending_recorded">
+        <item quantity="one">%1$d suoritus on kirjattu historiaan.</item>
+        <item quantity="other">%1$d suoritusta on kirjattu historiaan.</item>
+    </plurals>
+    <plurals name="pending_still_waiting">
+        <item quantity="one">%1$d suoritus odottaa edelleen kirjaamista.</item>
+        <item quantity="other">%1$d suoritusta odottaa edelleen kirjaamista.</item>
+    </plurals>
+    <plurals name="pending_result">
+        <item quantity="one">Kirjaamisen tulos (%1$d suoritus)</item>
+        <item quantity="other">Kirjaamisen tulos (%1$d suoritusta)</item>
+    </plurals>
+    <plurals name="pending_part_saved">
+        <item quantity="one">%1$d suorituksista saatiin kirjattua historiaan.</item>
+        <item quantity="other">%1$d suorituksista saatiin kirjattua historiaan.</item>
+    </plurals>
+    <plurals name="pending_part_waiting">
+        <item quantity="one">%1$d suoritus jää odottamaan kirjaamista.</item>
+        <item quantity="other">%1$d suoritusta jää odottamaan kirjaamista.</item>
+    </plurals>
+    <plurals name="pending_remove_selected">
+        <item quantity="one">Tältä laitteelta poistuisi pysyvästi %1$d odottava suoritus.</item>
+        <item quantity="other">Tältä laitteelta poistuisi pysyvästi %1$d odottavaa suoritusta.</item>
+    </plurals>
+    <plurals name="pending_remove_all">
+        <item quantity="one">Tältä laitteelta poistuisi pysyvästi yhteensä %1$d odottava suoritus.</item>
+        <item quantity="other">Tältä laitteelta poistuisi pysyvästi yhteensä %1$d odottavaa suoritusta.</item>
+    </plurals>
+    <plurals name="pending_deleted_selected">
+        <item quantity="one">%1$s: %2$d kirjaamista odottanut suoritus on poistettu.</item>
+        <item quantity="other">%1$s: %2$d kirjaamista odottanutta suoritusta on poistettu.</item>
+    </plurals>
+</resources>

@@ -9,6 +9,9 @@
   and
 - Git plus a POSIX shell for the documented commands.
 
+The APK audit also requires Bash, Python 3, `unzip`, `sha256sum` and a
+version of `sort` that supports `-V`.
+
 Set `ANDROID_HOME` or `ANDROID_SDK_ROOT` to the Android SDK. Do not commit
 `local.properties`; a local checkout may use it to point Gradle at the SDK.
 

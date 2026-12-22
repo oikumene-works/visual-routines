@@ -6,6 +6,18 @@
         requireFlags="deviceToDeviceTransfer" />
     <include
         domain="file"
+        path="progress.json"
+        requireFlags="deviceToDeviceTransfer" />
+    <include
+        domain="file"
+        path="recording.json"
+        requireFlags="deviceToDeviceTransfer" />
+    <include
+        domain="file"
+        path="history.json"
+        requireFlags="deviceToDeviceTransfer" />
+    <include
+        domain="file"
         path="user_images/"
         requireFlags="deviceToDeviceTransfer" />
     <include
