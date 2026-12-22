@@ -343,7 +343,10 @@ class LocalImageEditorTest {
         compose.onNodeWithText("Valitse kuva askeleeseen 1").assertIsDisplayed()
         chooseImage()
         val help = "Näkyykö kuvassa tässä koossa selvästi se, mitä haluat näyttää?"
-        compose.waitUntil(5_000) { compose.onAllNodesWithText(help).fetchSemanticsNodes().isNotEmpty() }
+        fun waitForPreview() = compose.waitUntil(5_000) {
+            compose.onAllNodesWithText(help).fetchSemanticsNodes().isNotEmpty()
+        }
+        waitForPreview()
         val role = "Kyllä, kuva tarvitsee kuvauksen. Kirjoita lyhyesti, mitä kuvassa näkyy. Ruudunlukija lukee kuvauksen ääneen."
         compose.onNodeWithContentDescription(role).performScrollTo().performClick()
         compose.onNodeWithText("Kuvan kuvaus").assertDoesNotExist()
@@ -376,6 +379,8 @@ class LocalImageEditorTest {
         returnFile(null)
         action("Palaa valitsematta kuvaa").performClick()
         assertArrayEquals(bytes, draft.readBytes())
+        // Returning from the picker reloads the preview and restores the full accessibility label.
+        waitForPreview()
         compose.onNodeWithContentDescription(role).assertIsSelected()
         field().assert(hasText("Sininen liina."))
         action("Tallenna").performClick()
